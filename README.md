@@ -37,12 +37,13 @@ Your invoices live in that browser on that device, and nowhere else. Paid asks y
 
 ## What is here
 
-Plain JavaScript. No framework, no server, no analytics.
+Plain JavaScript. No framework, no server.
 
 - `Paid.html` is the finished app in one file. `build.mjs` makes it from the files below: `node build.mjs`, nothing to install.
 - `paid.js` does the sums and draws the PDF. `paid-app.js` is the screens and the book of invoices. `exports.js` writes the files for QuickBooks and the accountant. `help.js` is the help and Guide me. `en.js` and `es.js` are the words. `maker.css` is the look.
 - `sw.js` keeps the app's own files for offline use.
-- The page carries a content security policy that allows only the scripts packed into it and no network connections at all (`connect-src 'none'`). So even a tampered backup file cannot run code or send anything out.
+- The page carries a content security policy that allows only the scripts packed into it, no network connections (`connect-src 'none'`), and pictures only from the app's own address. So even a tampered backup file cannot run code or send anything out.
+- On unfunded.ai, opening Paid asks for one empty address (`/opened/paid`), so the openings can be counted. Nothing you typed is in it. A copy anywhere else counts nothing. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).
 - The password lock is PBKDF2 (SHA-256, 600,000 rounds) and AES-GCM 256, from the browser's own Web Crypto.
 
 The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR codes with [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT, see `qrcode-LICENSE.txt`). QR Code is a registered trademark of DENSO WAVE INCORPORATED. The names in the examples are made up.
@@ -51,4 +52,4 @@ The PDF is made with [jsPDF](https://github.com/parallax/jsPDF) (MIT), the QR co
 
 <p align="center"><a href="https://unfunded.ai/paid/"><b>unfunded.ai/paid</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free (PolyForm Noncommercial 1.0.0, with one added permission): use it to bill for your own work or business; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
+<p align="center">Free (PolyForm Noncommercial 1.0.0, with one added permission): use it to bill for your own work or business; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person. AI writes the code: <a href="https://unfunded.ai/about/">how it is made</a>.</p>

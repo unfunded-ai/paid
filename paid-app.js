@@ -3322,6 +3322,8 @@
     tag.href = path(name);
     if (!existing) document.head.append(tag);
   }
+  // unfunded.ai counts openings: Paid asks for one empty address, and nothing you typed is in it. A copy anywhere else counts nothing.
+  if (/(^|\.)unfunded\.ai$/.test(location.hostname) && /\/Paid(\.html)?$/.test(location.pathname) && self === top) new Image().src = '/opened/paid';
   link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'icon-180.png');
   if ('serviceWorker' in navigator && window.isSecureContext) {

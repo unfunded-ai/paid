@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'none'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-ITijP4eKX3hUsq1SHZw+cLZPJlU5R5Ot+EpQnq+38K0=' 'sha256-bLiP5vy0zLmN+pnRXYhhvEFOgf4bCqNI5K+HWTJpnwQ=' 'sha256-Jg3DaLiT/rTbZFmvlOrgIy7S4uIGlneSAavoSciT2QY=' 'sha256-1VFrRwJ1GRXelRP2VxWn6c70Xn4PAy3VlaRXA31ZLk4=' 'sha256-7XRGIDrRdRxcUPcNGvFWmm8uYAPbhJhU6fH6Piajr3M=' 'sha256-T1cUcJ4GEaP/dASa/IZOfm5xcFnjUVBc9Tw71tsYpeA='; style-src 'sha256-+BCXrkdguvvkwrCo59cvFr7aSjAn5a+4RYyrTRCU4IU=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'none'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-ITijP4eKX3hUsq1SHZw+cLZPJlU5R5Ot+EpQnq+38K0=' 'sha256-bLiP5vy0zLmN+pnRXYhhvEFOgf4bCqNI5K+HWTJpnwQ=' 'sha256-Jg3DaLiT/rTbZFmvlOrgIy7S4uIGlneSAavoSciT2QY=' 'sha256-1VFrRwJ1GRXelRP2VxWn6c70Xn4PAy3VlaRXA31ZLk4=' 'sha256-7XRGIDrRdRxcUPcNGvFWmm8uYAPbhJhU6fH6Piajr3M=' 'sha256-goJabEvr7yMfdwLrE0VU0B11lNIgMyjvxOal5nVsY10='; style-src 'sha256-+BCXrkdguvvkwrCo59cvFr7aSjAn5a+4RYyrTRCU4IU=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
@@ -14347,6 +14347,8 @@ window.PaidWords.es = {
     tag.href = path(name);
     if (!existing) document.head.append(tag);
   }
+  // unfunded.ai counts openings: Paid asks for one empty address, and nothing you typed is in it. A copy anywhere else counts nothing.
+  if (/(^|\.)unfunded\.ai$/.test(location.hostname) && /\/Paid(\.html)?$/.test(location.pathname) && self === top) new Image().src = '/opened/paid';
   link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'icon-180.png');
   if ('serviceWorker' in navigator && window.isSecureContext) {
