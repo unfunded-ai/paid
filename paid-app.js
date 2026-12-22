@@ -177,46 +177,53 @@
     doc = find(state.active) || E.fresh(state);
     if(state.configured){scheduled();doc=find(state.active)||E.fresh(state);if(doc.type==='Invoice'&&!locked()) step=state.guideStep;build();showNews();} else if(books.length===1&&!state.docs.length) welcome(0); else preferences('setup');
   }
-  // What's new: shown once on each device after an update, to everyone who has set up Paid.
-  // For the next update, give news a new id and new words. Show me where starts the Help tour.
-  const news={id:'2026-12-20b',kicker:'New in Paid · December 2026',title:'See what you made. Log every mile.',
+  // What's new: shown once on each device after an update, to everyone who has set up Paid, oldest unseen first,
+  // one a day at most (one each time Paid opens). For the next update, add an entry with a later id (ids are
+  // compared as text) and its words in English and Spanish (es.js). An entry with items shows them as cards with
+  // Show me where (the Help tour) and Turn them on; an entry without items has one Close button.
+  const newsList=[{id:'2026-12-20b',kicker:'New in Paid · December 2026',title:'See what you made. Log every mile.',
     lead:'Two new tools for tax time. Free, and they stay on your device. Turn on only what you need.',
     items:[
       {title:'Money out',text:'Add what you spend, like gas, supplies or the phone bill, one line after another. Keep a photo of the receipt if you like.',
         sub:'Then see money in, money out and what you made, by month, quarter or year.',tour:'moneyOut'},
       {title:'Mileage book',text:'One line for each trip: from, to and how many miles. Press Enter and a new empty line opens underneath.',
-        sub:'Paid adds up your miles and what they are worth at the IRS rate.',tour:'miles'}]};
+        sub:'Paid adds up your miles and what they are worth at the IRS rate.',tour:'miles'}]},
+    // (22 Dec 2026) The words on every PDF page are now real text too (paid.js, hiddenText). The PDFs look the same.
+    {id:'2026-12-22',kicker:'New in Paid · December 2026',title:'Your PDFs can be searched now.',
+      lead:'The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.'}];
+  const latestNews=newsList[newsList.length-1].id;
   let newsShown=false;
-  function newsSeen(){try{return localStorage.getItem('paid-news')===news.id;}catch{return true;}}
+  function nextNews(){let seen='';try{seen=localStorage.getItem('paid-news')||'';}catch{return null;}return newsList.find(n=>n.id>seen)||null;}
   // It counts as seen only once it is really on screen. If the backup screen, the lock screen, another box
   // or the restart that installs an update gets in the way, it tries again on the next screen.
   function showNews(){
-    if(newsShown||newsSeen()||!state.configured||!['editor','list','money'].includes(screen))return;
+    if(newsShown||!nextNews()||!state.configured||!['editor','list','money'].includes(screen))return;
     newsShown=true;
     setTimeout(()=>{
-      if($('dialog')?.open||!['editor','list','money'].includes(screen)){newsShown=false;return;}
-      newsDialog();
+      const news=nextNews();
+      if(!news||$('dialog')?.open||!['editor','list','money'].includes(screen)){newsShown=false;return;}
+      newsDialog(news);
       try{localStorage.setItem('paid-news',news.id);}catch{}
     },1500);
   }
-  function newsDialog(){
-    const box=$('dialog');
+  function newsDialog(news){
+    const box=$('dialog'),cards=!!news.items?.length;
     box.innerHTML=`<p class="pa-news-kicker">${esc(tr(news.kicker))}</p>
       <h3 id="pa-question" class="pa-news-title" tabindex="-1" autofocus>${esc(tr(news.title))}</h3>
       <p class="pa-news-lead">${esc(tr(news.lead))}</p>
-      <div class="pa-news-grid">${news.items.map(n=>`<section class="pa-news-card">
+      ${cards?`<div class="pa-news-grid">${news.items.map(n=>`<section class="pa-news-card">
         <h4>${esc(tr(n.title))}</h4><p>${esc(tr(n.text))}</p><p class="pa-news-sub">${esc(tr(n.sub))}</p>
         ${button('newsShow:'+n.tour,'Show me where','pa-news-show')}</section>`).join('')}</div>
-      ${actions(button('cancel','Close'),button('confirm','Turn them on','pa-main'))}`;
-    box.classList.add('pa-news');
-    modalAction=()=>{box.classList.remove('pa-news');chooseTools();};
-    box.addEventListener('close',()=>box.classList.remove('pa-news'),{once:true});
+      ${actions(button('cancel','Close'),button('confirm','Turn them on','pa-main'))}`:`<div class="pa-news-end">${actions(button('confirm','Close','pa-main'))}</div>`}`;
+    box.classList.add('pa-news');box.classList.toggle('pa-news-short',!cards);
+    modalAction=()=>{box.classList.remove('pa-news','pa-news-short');if(cards)chooseTools();};
+    box.addEventListener('close',()=>box.classList.remove('pa-news','pa-news-short'),{once:true});
     localize(box);
     if(!box.open)box.showModal();
     help();
   }
   function newsShow(id){
-    const box=$('dialog');box.classList.remove('pa-news');box.close();
+    const box=$('dialog');box.classList.remove('pa-news','pa-news-short');box.close();
     setTimeout(()=>window.PaidHelp?.tour?.(root,id),60);
   }
   // Encryption finishes before opening the transaction. The revision check and write stay atomic.
@@ -772,7 +779,7 @@
         ids.add(id);prefs.next[type]=Number(n);
       }
       const before=state.defaults;
-      if(!state.configured){newsShown=true;try{localStorage.setItem('paid-news',news.id);}catch{}}
+      if(!state.configured){newsShown=true;try{localStorage.setItem('paid-news',latestNews);}catch{}}
       Object.assign(state,prefs,{defaults:clone(doc),configured:true});
       // Documents not sent yet take the new business and payment details,
       // unless they were changed for that one document.
@@ -1343,7 +1350,7 @@
     if(locked()) return actions(doc.receipt||doc.invoice||doc.reference?button('linked','Open '+(doc.receipt?'receipt':'invoice')):'',button('new','New invoice or estimate'));
     if(doc.type==='Receipt') return actions(button('finishSale','Create receipt'));
     return actions(button('sent',doc.sent?'Marked as sent':'Mark as sent'),doc.type==='Estimate'?button('invoice','Turn into invoice'):button('payment','Record a payment'))+
-      (doc.sent&&doc.type==='Invoice'?actions(button('calendar','Add to my calendar')):'');
+      (doc.sent&&doc.type==='Invoice'?actions(button('calendar','Put the due date in my calendar')):'');   // (22 Dec 2026) was Add to my calendar: testers asked what it adds
   }
   // Never put a supplier receipt on the document. Only the owner's saved book
   // contains costs. A converted estimate and its invoice share a job.
@@ -1631,7 +1638,7 @@
       <div id="pa-validation" role="status"></div>
       <div class="pa-export" ${step>=0&&step<4?'hidden':''}>${books.length>1?`<p class="pa-small pa-sending">${tr('Sending from')} <strong data-raw>${esc(doc.business.name)}</strong></p>`:''}${button('pdf','Download PDF','pa-main')}${actions(button('share','Share PDF'),button('email','Email it'))}</div>
       ${doc.attachments.some(a=>a.type==='pdf')?button('allFiles','Download all'):''}
-      <p class="pa-small" ${step>=0&&step<4?'hidden':''}>For email, download the PDF and attach it yourself.</p>
+      <p class="pa-small" ${step>=0&&step<4?'hidden':''}>${tr(canShareFiles()?'Share PDF sends the file by email, text or another app. You pick who gets it.':'For email, download the PDF and attach it yourself.')}</p>
       ${!locked()&&doc.type!=='Receipt'&&(step===4||step<0)?`<div class="pa-fields pa-finish">
         ${doc.payments.length?`<h3>${tr('Balance due')} ${amount(E.totals(doc).due)}</h3>`:''}
         ${!doc.sent&&doc.type==='Invoice'&&!doc.payments.length?small('Once you give the customer the bill, tap Mark as sent so it counts in Who owes me.'):''}
@@ -2343,6 +2350,9 @@
     el.focus({preventScroll:true});el.select();
     el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   }
+  // (22 Dec 2026, testers: "which button sends the bill?") On a device that can share a file, Share PDF puts the PDF itself
+  // in an email or a text, so the line under the buttons says that, not "attach it yourself".
+  function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['%PDF'],'bill.pdf',{type:'application/pdf'})]}));}catch{return false;}}
   async function send(mode){
     if(doc.type==='Receipt'&&!doc.paidDate) return paid();
     if(!valid()||!checkTotal(()=>send(mode))) return;

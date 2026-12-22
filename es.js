@@ -249,6 +249,8 @@ window.PaidWords.es = {
     "Turn into invoice": "Convertir en factura",
     "Record a payment": "Registrar un pago",
     "Add to my calendar": "Agregar a mi calendario",
+    "Put the due date in my calendar": "Poner la fecha de pago en mi calendario",
+    "Share PDF sends the file by email, text or another app. You pick who gets it.": "Compartir PDF manda el archivo por correo, mensaje u otra app. Tú eliges a quién.",
     "Attachments": "Archivos adjuntos",
     "Caption": "Descripción",
     "Materials receipt": "Recibo de materiales",
@@ -1810,7 +1812,7 @@ window.PaidWords.es = {
         "screen": "editor",
         "title": "Guardar una factura en tu celular o computadora",
         "path": "Vista previa → Descargar PDF",
-        "keywords": "cómo guardo mi factura en mi celular descargar factura PDF dónde está mi factura descargada",
+        "keywords": "cómo guardo mi factura en mi celular descargar factura PDF dónde está mi factura descargada buscar dentro del pdf copiar texto del pdf encontrar el nombre de un cliente en mis pdf copiar un monto leer en voz alta lector de pantalla",
         "tags": [
           "guardar",
           "factura",
@@ -1824,7 +1826,7 @@ window.PaidWords.es = {
             "text": "Revisa la vista previa y toca Descargar PDF. Si te pregunta dónde guardarlo, elige una carpeta. Si aún es un borrador, déjalo así."
           }
         ],
-        "tip": "Busca en Descargas o en la carpeta que elegiste. En el celular, abre Archivos y busca el número del documento. Envía el PDF y marca la factura como enviada cuando el cliente la reciba."
+        "tip": "Busca en Descargas o en la carpeta que elegiste. En el celular, abre Archivos y busca el número del documento. Las palabras del PDF se pueden buscar y copiar, como el nombre de un cliente o un monto. Envía el PDF y marca la factura como enviada cuando el cliente la reciba."
       },
       {
         "id": "attach",
@@ -2066,12 +2068,12 @@ window.PaidWords.es = {
         "group": 2,
         "screen": "editor",
         "title": "Agrega el vencimiento a tu calendario",
-        "path": "Marcar como enviado → Agregar a mi calendario",
+        "path": "Marcar como enviado → Poner la fecha de pago en mi calendario",
         "keywords": "calendario recordatorio vencimiento fecha aviso alerta evento ics",
         "steps": [
           {
             "target": "calendar",
-            "text": "Abre una factura enviada y elige Agregar a mi calendario. Guarda el archivo y ábrelo en tu calendario."
+            "text": "Abre una factura enviada y elige Poner la fecha de pago en mi calendario. Guarda el archivo y ábrelo en tu calendario."
           }
         ],
         "tip": "Para cambiar cuándo te llega el aviso, abre el evento en tu calendario.",
@@ -2933,7 +2935,7 @@ window.PaidWords.es = {
     'The new line starts where you ended. Just type where you went next.':'La línea nueva empieza donde terminaste. Solo escribe a dónde fuiste después.',
     'To change a line, type in it. It saves by itself. Paid adds up your miles and what they are worth at the IRS rate.':'Para cambiar una línea, escribe en ella. Se guarda sola. Paid suma tus millas y lo que valen con la tarifa del IRS.'
   });
-  Object.assign(w.ui,{"New in Paid · December 2026": "Novedades en Paid · Diciembre 2026", "See what you made. Log every mile.": "Mira lo que ganaste. Anota cada milla.", "Two new tools for tax time. Free, and they stay on your device. Turn on only what you need.": "Dos herramientas nuevas para la época de impuestos. Gratis, y se quedan en tu dispositivo. Activa solo lo que necesites.", "Add what you spend, like gas, supplies or the phone bill, one line after another. Keep a photo of the receipt if you like.": "Agrega lo que gastas, como gasolina, materiales o el teléfono, una línea tras otra. Guarda una foto del recibo si quieres.", "Then see money in, money out and what you made, by month, quarter or year.": "Luego mira tus entradas, tus gastos y lo que ganaste, por mes, trimestre o año.", "One line for each trip: from, to and how many miles. Press Enter and a new empty line opens underneath.": "Una línea por cada viaje: desde, hasta y cuántas millas. Presiona Enter y se abre una línea vacía debajo.", "Paid adds up your miles and what they are worth at the IRS rate.": "Paid suma tus millas y lo que valen con la tarifa del IRS.", "Show me where": "Muéstrame dónde", "Turn them on": "Activarlas"});
+  Object.assign(w.ui,{"New in Paid · December 2026": "Novedades en Paid · Diciembre 2026", "See what you made. Log every mile.": "Mira lo que ganaste. Anota cada milla.", "Two new tools for tax time. Free, and they stay on your device. Turn on only what you need.": "Dos herramientas nuevas para la época de impuestos. Gratis, y se quedan en tu dispositivo. Activa solo lo que necesites.", "Add what you spend, like gas, supplies or the phone bill, one line after another. Keep a photo of the receipt if you like.": "Agrega lo que gastas, como gasolina, materiales o el teléfono, una línea tras otra. Guarda una foto del recibo si quieres.", "Then see money in, money out and what you made, by month, quarter or year.": "Luego mira tus entradas, tus gastos y lo que ganaste, por mes, trimestre o año.", "One line for each trip: from, to and how many miles. Press Enter and a new empty line opens underneath.": "Una línea por cada viaje: desde, hasta y cuántas millas. Presiona Enter y se abre una línea vacía debajo.", "Paid adds up your miles and what they are worth at the IRS rate.": "Paid suma tus millas y lo que valen con la tarifa del IRS.", "Show me where": "Muéstrame dónde", "Turn them on": "Activarlas", "Your PDFs can be searched now.": "Ahora puedes buscar en tus PDF.", "The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.": "Las palabras de tus facturas, cotizaciones y recibos se pueden encontrar y copiar. Busca el nombre de un cliente o un monto dentro de un PDF, o cópialo. Se ven exactamente igual que antes."});
   Object.assign(w.ui,{"All saved": "Todo guardado", "trip": "viaje", "trips": "viajes", "Your mileage book is saved on this device.": "Tu registro de millas está guardado en este dispositivo.", "Press Enter or tap Add. The line is saved and a new empty line opens underneath. Every line saves itself.": "Presiona Enter o toca Agregar. La línea se guarda y se abre una línea vacía debajo. Cada línea se guarda sola."});
   Object.assign(w.ui,{"The customer already has this bill. If you change it, send them the new PDF.": "El cliente ya tiene esta factura. Si la cambias, mándale el PDF nuevo.", "Cash receipt": "Recibo de venta", "Your documents": "Tus documentos", "A minus makes the price a credit. To charge for it, remove the minus.": "El signo menos convierte el precio en un crédito. Para cobrarlo, quita el signo menos.", "The deposit is more than the total. Check the amount.": "El anticipo es mayor que el total. Revisa la cantidad."});
   Object.assign(w.ui,{"Make it a credit": "Restar del total", "Make it a charge": "Sumar al total", "Enter the amount first, then tap Make it a credit.": "Escribe primero la cantidad y luego toca Restar del total.", "For a credit, keep the quantity and put the minus in the price, like -50.": "Para un crédito, deja la cantidad y pon el signo menos en el precio, como -50.", "Use numbers for the price, like 340 or 340.50. For a credit, -50.": "Escribe el precio con números, como 340 o 340.50. Para un crédito, -50.", "A credit takes no discount. Leave Item discount empty.": "Un crédito no lleva descuento. Deja vacío el Descuento del renglón.", "The credits are bigger than the charges. The total can’t go below zero.": "Los créditos son mayores que los cobros. El total no puede quedar por debajo de cero."});

@@ -18,6 +18,72 @@
       .map(p => p.type === 'fraction' ? fraction : p.value).join('');
   }
 
+  // (22 Dec 2026) REAL WORDS IN THE PDF. Each page is still the same picture as before, so a PDF looks exactly the same
+  // on every device. Over the picture every line is written once more in invisible ink, in the same place and exactly as
+  // wide as the drawn line, so a customer can copy the amount, the invoice number or the Zelle address, search for a
+  // word, and have the page read aloud. The invisible words use the font in textfont.js (made by make-textfont.py):
+  // it has no shapes, only the letters' codes, so it is tiny. A line with a letter that font does not have (Chinese,
+  // Korean, Hebrew, Arabic, emoji) stays picture only, as before, so nothing ever copies out wrong.
+  // The words on a page are part of its picture, so each page also gets the same words, invisible, on top:
+  // then a PDF reader can search them, copy them and read them aloud. Letters that Helvetica has (English,
+  // Spanish and the rest of Western Europe) use it: every reader knows its letter shapes, so a search
+  // highlights the word the eye sees. Other letters use PaidText (textfont.js), a font of empty shapes,
+  // one per letter, made by make-textfont.py. Letters neither has (Chinese, Hebrew...) stay picture only.
+  const textFont = window.PaidTextFont;
+  const winExtra = new Set([...'\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178'].map(ch => ch.codePointAt(0)));
+  function helveticaHas(s) {
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (!((c >= 0x20 && c <= 0x7e) || (c >= 0xa0 && c <= 0xff) || winExtra.has(c))) return false;
+    }
+    return true;
+  }
+  function knownLetters(s) {
+    if (!textFont) return false;
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (!textFont.ranges.some(([a, b]) => c >= a && c <= b)) return false;
+    }
+    return true;
+  }
+  // words: [text, x, baseline, size, weight, align, max] in the order a person reads them.
+  // measure and fontOf measure the line exactly as the page's canvas drew it.
+  function hiddenText(file, words, measure, fontOf) {
+    if (!words?.length) return;
+    for (const [str, x, base, size, weight, align, max] of words) {
+      if (!str || !str.trim()) continue;
+      const latin = helveticaHas(str);
+      if (!latin && !knownLetters(str)) continue;
+      measure.font = fontOf(size, weight);
+      const natural = measure.measureText(str).width;
+      if (!(natural > 0)) continue;
+      // A line too long for its room is drawn squeezed (canvas maxWidth): squeeze the invisible words the same way.
+      const drawn = Math.min(natural, max), squeeze = drawn / natural;
+      const left = align === 'right' ? x - drawn : align === 'center' ? x - drawn / 2 : x;
+      if (latin) file.setFont('helvetica', 'normal');
+      else {
+        if (!file.paidText) {
+          file.addFileToVFS('PaidText.ttf', textFont.data);
+          file.addFont('PaidText.ttf', 'PaidText', 'normal');
+          file.paidText = true;
+        }
+        file.setFont('PaidText', 'normal');
+      }
+      file.setFontSize(size);
+      // Each word, with the space after it, is placed where the canvas drew it and exactly as wide, so a
+      // search or a double-click lands on the word the eye sees, and copied words never run together.
+      let before = str.match(/^\s*/)[0];
+      for (const word of str.match(/\S+\s*/g) || []) {
+        const start = measure.measureText(before).width, end = measure.measureText(before + word).width;
+        before += word;
+        // Chrome's reader skips a lone letter in PaidText (its shape is empty, so it is 0 wide): give it a space.
+        const piece = !latin && [...word].length === 1 ? word + ' ' : word;
+        const plain = file.getTextWidth(piece);
+        if (end > start && plain > 0) file.text(piece, left + start * squeeze, base, {renderingMode: 'invisible', horizontalScale: (end - start) * squeeze / plain});
+      }
+    }
+  }
+
   // Accept either decimal mark and grouped prices. Never pass through binary fractions.
   // signed: a line price may start with a minus, for a credit.
   function decimal(value, precision = 2, signed = false) {
@@ -209,6 +275,9 @@
       }
       return lines;
     }
+    // An item's numbers are drawn before its description; for the invisible words they wait until the description
+    // is written (held), so a copied or read-aloud row says what it is first. The drawing order stays as it was.
+    let holding = false, held = [];
     function text(value, x, top, size, weight = 400, color = ink, align = 'left', max = width) {
       const str = clean(value);
       if (!str) return;
@@ -218,6 +287,7 @@
         ctx.fillStyle = color;
         ctx.fillText(str, x, top + size * .82, max);
       });
+      (holding ? held : sheet.words).push([str, x, top + size * .82, size, weight, align, max]);
     }
     function rule(top, x = L, end = R, color = hair, h = .7) {
       sheet.draw.push(ctx => { ctx.fillStyle = color; ctx.fillRect(x, top, end - x, h); });
@@ -233,7 +303,7 @@
       if (attachment) sheet.attachment = {src, im, box, draw};
     }
     function page() {
-      sheet = {draw: [], links: []};
+      sheet = {draw: [], links: [], words: []};
       sheets.push(sheet);
       y = 42;
       if (sheets.length > 1) {
@@ -359,15 +429,18 @@
         const top = y + 10 * k;
         if (first) {
           if (art) photo(item.picture, L, top, 49, 52);
+          holding = true;
           text(item.minutes?timeLabel(item.minutes):item.qty, qtyX, top + 1, 11.5 * k, 400, ink, 'right', 45);
           text(amount(sums.lines[i]), R, top + 1, 11.5 * k, 600, ink, 'right', 92);
           // An hours line says its price is per hour, so the customer sees the rate basis.
           text(amount(units(item.price,2,true)) + (item.minutes ? (doc.lang === 'es' ? '/h' : '/hr') : ''), unitX, top + 1, 11.5 * k, 400, ink, 'right', 84);
+          holding = false;
         }
         for (let j = 0; j < count; j++) {
           const line = lines[n++];
           text(line.s, x, top + j * lh, line.detail ? 10.5 * k : 12 * k, line.detail ? 400 : 500, line.detail ? grey : ink);
         }
+        if (held.length) { sheet.words.push(...held.sort((p, q) => p[1] - q[1])); held = []; }   // quantity, price, amount: left to right
         y += Math.max(min, count * lh) + pad;
         rule(y);
       }
@@ -645,6 +718,7 @@
         canvas.width = canvas.height = 0;
         if (photo) file.addImage(receiptImage(photo, imageBudget), 'JPEG', ...photo.box, 'attachment' + i);
         for (const [x, top, w, h, url] of entry.links) file.link(x, top, w, h, {url});
+        hiddenText(file, entry.words, measure, font);
       });
       return file;
     }
@@ -677,11 +751,13 @@
     function font(size, weight) {
       ctx.font = weight + ' ' + size + 'px SF,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
     }
+    let layer = [];   // this page's lines, for the invisible words (hiddenText)
     function text(value, x, top, size = 11, weight = 400, color = ink, limit = width, end = false) {
       font(size,weight);
       ctx.fillStyle = color;
       ctx.textAlign = end ? 'right' : 'left';
       ctx.fillText(clean(value),x,top + size*.82,limit);
+      if (clean(value)) layer.push([clean(value), x, top + size*.82, size, weight, end ? 'right' : 'left', limit]);
     }
     function wrap(value, max = width, size = 11, weight = 400) {
       font(size,weight);
@@ -723,6 +799,8 @@
       text([title,id].filter(Boolean).join('  '),left,h-30,9.5,500,muted,width-85);
       text(t('Page ','Página ') + n,right,h-30,9.5,500,muted,75,true);
       file.addImage(canvas.toDataURL('image/jpeg',.91),'JPEG',0,0,w,h,'sheet'+n);
+      hiddenText(file, layer, ctx, (size, weight) => weight + ' ' + size + 'px SF,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif');
+      layer = [];
     }
     function page() {
       if (n) { flush(); file.addPage([w,h]); }

@@ -41,6 +41,7 @@ Plain JavaScript. No framework, no server.
 
 - `Paid.html` is the finished app in one file. `build.mjs` makes it from the files below: `node build.mjs`, nothing to install.
 - `paid.js` does the sums and draws the PDF. `paid-app.js` is the screens and the book of invoices. `exports.js` writes the files for QuickBooks and the accountant. `help.js` is the help and Guide me. `en.js` and `es.js` are the words. `maker.css` is the look.
+- Every PDF page is a picture, so it looks the same on every device. Over it, each line is written again in invisible ink, so the words can be searched, copied and read aloud. `textfont.js` is the font for letters beyond Western ones: it has every letter's code but no shapes, so it stays small. `make-textfont.py` makes it (Python with fontTools).
 - `sw.js` keeps the app's own files for offline use.
 - The page carries a content security policy that allows only the scripts packed into it, no network connections (`connect-src 'none'`), and pictures only from the app's own address. So even a tampered backup file cannot run code or send anything out.
 - On unfunded.ai, opening Paid asks for one empty address (`/opened/paid`), so the openings can be counted. Nothing you typed is in it. A copy anywhere else counts nothing. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).

@@ -1,4 +1,4 @@
-// Run node build.mjs after changing the maker. The three PNGs are exports of paid-icon.svg.
+// Run node build.mjs after changing the maker. textfont.js is made by make-textfont.py (the font for the invisible words in PDFs). The three PNGs are exports of paid-icon.svg.
 // The welcome-*.webp pictures and welcome.json (where the numbered dots sit) come from screenshots of Paid itself.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ const data = (name, type) => 'data:image/' + type + ';base64,' + bytes(name).toS
 const script = name => '<script>\n' + text(name)
   .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
   .replace(/<\/script/gi, '<\\/script') + '\n</script>';
-const scripts = ['jspdf.umd.min.js', 'qrcode.js', 'en.js', 'es.js', 'paid.js', 'exports.js', 'help.js', 'paid-app.js'];
+const scripts = ['jspdf.umd.min.js', 'qrcode.js', 'en.js', 'es.js', 'textfont.js', 'paid.js', 'exports.js', 'help.js', 'paid-app.js'];
 const documentText = `<!doctype html>
 <html lang="en">
 <head>

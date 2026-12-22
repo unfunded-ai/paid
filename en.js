@@ -249,6 +249,8 @@ window.PaidWords.en = {
     "Turn into invoice": "Turn into invoice",
     "Record a payment": "Record a payment",
     "Add to my calendar": "Add to my calendar",
+    "Put the due date in my calendar": "Put the due date in my calendar",
+    "Share PDF sends the file by email, text or another app. You pick who gets it.": "Share PDF sends the file by email, text or another app. You pick who gets it.",
     "Attachments": "Attachments",
     "Caption": "Caption",
     "Materials receipt": "Materials receipt",
@@ -1721,7 +1723,7 @@ window.PaidWords.en = {
         "screen": "editor",
         "title": "Save a bill on your phone or computer",
         "path": "Preview → Download PDF",
-        "keywords": "how do i save my bill to my phone download invoice pdf where is my downloaded invoice find bill",
+        "keywords": "how do i save my bill to my phone download invoice pdf where is my downloaded invoice find bill search inside a pdf copy text from a pdf find a customer name in my pdfs copy an amount read aloud screen reader",
         "tags": [
           "save",
           "invoice",
@@ -1735,7 +1737,7 @@ window.PaidWords.en = {
             "text": "Check the preview and tap Download PDF. If asked, choose where to save the file. To keep a draft, leave it marked as a draft."
           }
         ],
-        "tip": "Look in Downloads or the folder you chose. On a phone, open Files and search for the document number. Send the PDF yourself. Mark the invoice as sent only after the customer gets it."
+        "tip": "Look in Downloads or the folder you chose. On a phone, open Files and search for the document number. The words in the PDF can be searched and copied, like a customer’s name or an amount. Send the PDF yourself. Mark the invoice as sent only after the customer gets it."
       },
       {
         "id": "attach",
@@ -1977,7 +1979,7 @@ window.PaidWords.en = {
         "group": 2,
         "screen": "editor",
         "title": "Add a due date to my calendar",
-        "path": "Mark as sent → Add to my calendar",
+        "path": "Mark as sent → Put the due date in my calendar",
         "keywords": "calendar reminder due date alert event ics",
         "steps": [
           {
