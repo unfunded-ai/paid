@@ -41,7 +41,7 @@ const hashes=tag=>Array.from(documentText.matchAll(new RegExp('<'+tag+'>([\\s\\S
   match=>"'sha256-"+createHash('sha256').update(match[1]).digest('base64')+"'").join(' ');
 const policy=[
   "default-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
-  "connect-src 'none'", "frame-src 'none'", "script-src "+hashes('script'),
+  "connect-src 'none'", "frame-src 'self'", "script-src "+hashes('script'),
   "style-src "+hashes('style'), "style-src-attr 'unsafe-inline'",
   "img-src 'self' blob: data:", "worker-src 'self'", "manifest-src 'self'"
 ].join('; ');
@@ -56,5 +56,18 @@ const hash = createHash('sha256').update(html)
 for (const size of [180, 192, 512]) hash.update(bytes(`icon-${size}.png`));
 const id = hash.digest('hex').slice(0, 16);
 
+// The way to Claude (link.js) is a page of its own, the only one that may talk to unfunded.ai/link.
+const linkScript = '\n' + text('link.js') + '\n';
+writeFileSync(file('link.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' wss://unfunded.ai; script-src 'sha256-${createHash('sha256').update(linkScript).digest('base64')}'">
+<meta name="robots" content="noindex">
+<title>Paid</title>
+</head>
+<body><script>${linkScript}</script></body>
+</html>
+`);
 writeFileSync(file('Paid.html'), html);
 writeFileSync(file('sw.js'), worker.replace(version, `const revision = '${id}';`));

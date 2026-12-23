@@ -44,6 +44,7 @@ Plain JavaScript. No framework, no server.
 - Every PDF page is a picture, so it looks the same on every device. Over it, each line is written again in invisible ink, so the words can be searched, copied and read aloud. `textfont.js` is the font for letters beyond Western ones: it has every letter's code but no shapes, so it stays small. `make-textfont.py` makes it (Python with fontTools).
 - `sw.js` keeps the app's own files for offline use.
 - The page carries a content security policy that allows only the scripts packed into it, no network connections (`connect-src 'none'`), and pictures only from the app's own address. So even a tampered backup file cannot run code or send anything out.
+- `link.html` (made from `link.js`) is the one page that can connect, and only to unfunded.ai. It brings in invoices made in Claude. Paid loads it only on a device where somebody opened a connection file and pressed Connect. Then the business and customer names and those invoices pass through unfunded.ai. This is still being tried out and is not open to everyone yet. Without a connection nothing is sent.
 - On unfunded.ai, opening Paid asks for one empty address (`/opened/paid`), so the openings can be counted. Nothing you typed is in it. A copy anywhere else counts nothing. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).
 - The password lock is PBKDF2 (SHA-256, 600,000 rounds) and AES-GCM 256, from the browser's own Web Crypto.
 

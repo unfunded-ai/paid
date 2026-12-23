@@ -171,7 +171,151 @@
     }
     return changed;
   }
+  // ---------- invoices from Claude ----------
+  // Only on a device where somebody opened a connection file and said yes. Paid's own page can't connect to anything:
+  // link.html does that, and it is only loaded here. It carries the business and customer names, the next invoice
+  // number and the invoices made in Claude. Nothing else leaves, and Paid stays the one place where they are kept.
+  let link=null,linkFrame=null,linkReady=false,linkBusy=false,linkAgain=false,linkTold='',linkTimer,arrived=[];
+  const linkRecord=(mode,work)=>new Promise((resolve,reject)=>{
+    const tx=db.transaction('records',mode),request=work(tx.objectStore('records'));
+    tx.oncomplete=()=>resolve(request.result);tx.onabort=tx.onerror=()=>reject(Error('link'));
+  });
+  const keepLink=()=>linkRecord('readwrite',store=>link?store.put(link,'link'):store.delete('link'));
+  async function startLink(){
+    if(linkFrame||!db||location.protocol==='file:'||self!==top||!state.configured)return;
+    try{link=await linkRecord('readonly',store=>store.get('link'))||null;}catch{return;}
+    if(!link||linkFrame)return;
+    // With two windows open, one of them does the work.
+    if(navigator.locks)navigator.locks.request('paid-link',()=>{openLink();return new Promise(()=>{});});else openLink();
+  }
+  function openLink(){
+    if(linkFrame||!link)return;
+    linkFrame=document.createElement('iframe');
+    linkFrame.hidden=true;linkFrame.title='Claude';linkFrame.src='link.html';
+    document.body.append(linkFrame);
+  }
+  addEventListener('message',event=>{
+    if(!linkFrame||event.source!==linkFrame.contentWindow||event.origin!==location.origin)return;
+    const m=event.data||{};
+    if(m.ready)linkReady=true;
+    if(m.ready||m.bell)linkSync();
+    if(m.answer)linkTake(m.answer);
+    if(m.failed){linkBusy=false;clearTimeout(linkTimer);linkTimer=setTimeout(linkSync,20000);}
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)linkSync();});
+  setInterval(()=>{if(!document.hidden)linkSync();},60000);
+  const linkDesk=()=>({zone:Intl.DateTimeFormat().resolvedOptions().timeZone,businesses:books.filter(b=>b.configured).map(b=>({
+    name:bizName(b),prefix:b.prefix.Invoice,n:E.number(b,'Invoice').next-1,currency:b.defaults.currency,term:b.defaults.term,
+    taxes:b.defaults.taxes.map(t=>({label:t.label,rate:t.rate})),customers:[...new Set(b.docs.map(name).filter(Boolean))]}))});
+  let linkSending=null;
+  function linkSync(onlyNews=false){
+    if(!link||!linkReady||!db)return;
+    if(linkBusy){linkAgain=true;return;}
+    const desk=JSON.stringify(linkDesk());
+    if(onlyNews===true&&desk===linkTold&&!link.done.length)return;
+    linkBusy=true;linkSending={desk,done:link.done.slice()};
+    linkFrame.contentWindow.postMessage({key:link.key,body:{done:linkSending.done,...(desk===linkTold?{}:{desk:JSON.parse(desk)})}},location.origin);
+  }
+  async function linkTake(answer){
+    linkTold=answer.known===false?'':linkSending?.desk||'';
+    link.done=link.done.filter(d=>!linkSending?.done.includes(d));
+    const items=Array.isArray(answer.items)?answer.items:[],news=[];
+    try{
+      const written=[];
+      for(const item of items){const r=linkWrite(item);written.push(r);if(r.fresh)news.push(r);}
+      if(news.length){save();await flush();}
+      for(const r of written){
+        link.done=link.done.filter(d=>d.ref!==r.done.ref);link.done.push(r.done);
+        if(r.applied)link.applied[r.done.ref]=r.applied;
+      }
+      if(written.length)await keepLink();
+    }catch{linkBusy=false;return;}   // not kept here, so Claude is not told it arrived; the next try finds it again
+    linkBusy=false;
+    if(news.length)announce(news);
+    if(items.length||linkAgain){linkAgain=false;linkSync(true);}
+  }
+  const linkPrint=d=>JSON.stringify([d.customer,d.items,d.notes,d.poNumber,d.jobSite,d.taxes,d.discount,d.shipping,d.deposit,d.date,d.due],
+    (k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+  function linkWrite(item){
+    const b=books.find(x=>x.configured&&bizName(x)===item.biz),before=link.applied[item.ref],o=item.order||{};
+    const back=(status,d,note='',fresh=false)=>({fresh,book:b,doc:d,updated:!!before,applied:status==='in'?{rev:item.rev,number:d.number,print:linkPrint(d)}:null,
+      done:{ref:item.ref,rev:item.rev,state:status,note,...(d?{number:d.number,total:String(E.totals(d).total),
+        doc:{...clone(d),signature:'',attachments:[],business:{...clone(d.business),logo:''},items:d.items.map(i=>({...i,picture:''}))},
+        art:{logo:d.business.logo,signature:d.signature}}:{})}});
+    if(!b)return back('kept',null,'There is no business called '+item.biz+' in Paid.');
+    let d=before&&b.docs.find(x=>x.number===before.number&&x.type==='Invoice');
+    if(d&&before.rev>=item.rev)return back('in',d);
+    if(d){
+      const say=text=>back('kept',d,d.number+' '+text+' Open it in Paid to change it.');
+      if(d.void||d.receipt||d.invoice||d.payments.length)return say('is already paid, partly paid or void.');
+      if(d.sent)return say('is already marked as sent.');
+      if(linkPrint(d)!==before.print)return say('was changed in Paid by hand, so it was left as it is.');
+    }
+    const old=d&&clone(d),keep={next:b.next.Invoice,created:b.created,changed:b.changed};
+    const blank=E.fresh(b,'Invoice'),text=(v,n)=>String(v??'').slice(0,n);
+    if(!d){
+      d=blank;
+      const taken=new Set([...b.docs.map(x=>x.number),...b.deleted]),tail=String(item.number).slice(b.prefix.Invoice.length);
+      if(String(item.number).startsWith(b.prefix.Invoice)&&/^\d{1,9}$/.test(tail)&&!taken.has(item.number)){
+        d.number=item.number;b.next.Invoice=Math.max(b.next.Invoice,Number(tail)+1);
+      }else{const seq=E.number(b,'Invoice');d.number=seq.id;b.next.Invoice=seq.next;}
+      b.docs.push(d);b.created++;
+    }
+    const who=text(o.client,200).trim(),same=x=>[x.customer.name,x.customer.company].some(v=>v.trim().toLowerCase()===who.toLowerCase());
+    const known=b.docs.filter(x=>x!==d&&same(x)).pop()?.customer;
+    d.customer=known?clone(known):{name:'',company:'',address:'',email:''};
+    for(const k of ['name','company','address','email'])if(!d.customer[k]&&!(known&&(k==='name'||k==='company')))d.customer[k]=text(o.to?.[k],400);
+    if(!name(d))d.customer.name=who;
+    d.items=(Array.isArray(o.items)?o.items:[]).slice(0,200).map(i=>({...E.item(),description:text(i.description,1000),qty:text(i.qty,20),price:text(i.price,20),
+      discount:text(i.discount,12),discountType:i.discountType==='amount'?'amount':'%'}));
+    d.taxes=Array.isArray(o.taxes)&&o.taxes.length===2?o.taxes.map(t=>({label:text(t.label,60),rate:text(t.rate,12)})):clone(b.defaults.taxes);
+    d.notes=[text(o.note,2000),b.defaults.notes].filter(Boolean).join('\n');d.poNumber=text(o.po,40);
+    d.date=E.today();
+    if(/^\d{1,3}$/.test(o.days)){d.term=['0','7','14','30'].includes(o.days)?o.days:'date';d.due=E.later(d.date,o.days);}
+    else{d.term=b.defaults.term;d.due=E.later(d.date,d.term);}
+    b.changed=true;
+    // Never keep something Paid could not read again.
+    let sound=!!name(d)&&d.items.length>0&&d.items.every(i=>i.description.trim()&&E.price(i.price)!==null&&E.units(i.qty,4)>0n)&&E.totals(d).total>=0n;
+    if(sound)try{readRecords(clone(packed()));}catch{sound=false;}
+    if(!sound){
+      if(old)Object.assign(d,old);else b.docs.splice(b.docs.indexOf(d),1);
+      Object.assign(b,{created:keep.created,changed:keep.changed});b.next.Invoice=keep.next;
+      return back('kept',null,'Paid could not read this invoice.');
+    }
+    // An invoice being started on the screen moves on to the next free number.
+    if(b===state&&!state.docs.includes(doc))doc.number=E.number(state,doc.type).id;
+    const total=String(E.totals(d).total);
+    return back('in',d,total===String(item.total)?'':'The total in Paid is '+E.money(E.totals(d).total,d.currency)+', different from what Claude worked out. Check it in Paid.',true);
+  }
+  function announce(news){
+    for(const r of news){arrived=arrived.filter(a=>a.doc!==r.doc);arrived.push(r);}
+    const typing=root.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
+    if(!$('dialog')?.open&&!typing&&(['list','money'].includes(screen)||(screen==='editor'&&(news.some(r=>r.doc===doc)||!state.docs.includes(doc)))))redraw();
+    showArrived();
+  }
+  function showArrived(){
+    const place=$('#pa-body');if(!place)return;
+    $('#pa-arrived')?.remove();
+    if(!arrived.length||setting()||['locked','backup','welcome'].includes(screen))return;
+    const box=document.createElement('div');box.id='pa-arrived';box.setAttribute('role','status');
+    box.innerHTML=arrived.map((r,i)=>`<div><p data-raw>${esc(tr(r.updated?'{number} for {name} was changed from Claude.':'{number} for {name} came from Claude.').replace('{number}',r.doc.number.replace(/-/g,'\u2011')).replace('{name}',name(r.doc)))}</p>${button('arrivedOpen:'+i,'Open')}</div>`).join('');
+    localize(box);place.before(box);
+  }
+  function askLink(key){
+    if(location.protocol==='file:'||!db)return tell('This copy of Paid can’t connect to Claude. Add Paid from unfunded.ai to your Dock or home screen first.','pa-bad');
+    if(!state.configured)return tell('Set up Paid first. Then open the connection file again.','pa-bad');
+    dialog('Connect Paid to Claude?',small('Invoices you make in Claude then appear here by themselves.')+
+      small('For that, Paid sends your business and customer names and those invoices through unfunded.ai. Without a connection, nothing you write leaves this device.'),'Connect',async()=>{
+        link=link?.key===key?link:{key,applied:{},done:[]};
+        try{await keepLink();}catch{link=null;tell('Could not connect. Try again.','pa-bad');return;}
+        if(linkFrame){linkTold='';linkSync();}else startLink();
+        if(setting())redraw();
+        tell('Connected to Claude.','pa-good');
+      });
+  }
+  const linkBox=()=>link?`<fieldset id="pa-link"><legend>Claude</legend><div class="pa-fields">${small('Connected. Invoices you make in Claude appear here by themselves.')}${actions(button('unlink','Disconnect'))}</div></fieldset>`:'';
   function resumeBook(){
+    setTimeout(startLink,0);
     const filled=books.map(fillBlanks).some(Boolean);
     if(filled&&db)save();
     doc = find(state.active) || E.fresh(state);
@@ -263,6 +407,7 @@
       await commitBook(lean(clone(packed())),protection);
       saving=false;
       if(dirty)save(false);else saved();
+      if(link){clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkSync(true),1200);}
     }catch(error){
       saving=false;
       volatile(error.message==='conflict'?'Another window saved changes. Save a backup of this window before reloading.':undefined);
@@ -734,7 +879,7 @@
       details('start-contact','Address, phone and email',field('business.address','Address','text','Street, city and postal code',360)+
         pair(field('business.email','Email','email'),field('business.phone','Phone','tel')),true)+
       details('start-options','Payment details and starting number',payment()+numberField('Invoice',true),true):
-      business()+(once?'':businessesBox())+payment();
+      business()+(once?'':businessesBox()+linkBox())+payment();
     const defaults=setup||once?'':`<fieldset><legend>New documents</legend><div class="pa-fields">
       ${field('term','Payment due',[['0','On receipt'],['7','7 days'],['14','14 days'],['30','30 days']])}
       ${pair(field('currency','Currency',E.currencies),field('paper','Paper',[['Letter','US Letter'],'A4']))}
@@ -2141,7 +2286,7 @@
     const expanded = [...root.querySelectorAll('details[open]')].map(x=>x.id).filter(Boolean);
     $('#pa-body').innerHTML=screen==='welcome'?welcomeScreen():screen==='backup'?backupScreen():setting()?settings():screen==='editor'?editor():ledger();
     for(const id of expanded) if($('#'+id)) $('#'+id).open=true;
-    localize(root);help();sizeAreas();
+    localize(root);showArrived();help();sizeAreas();
     if(warning){
       const problem=issues(doc,key=>key===warning);
       if(problem&&$('[data-field="'+warning+'"]'))showProblem(problem,false);
@@ -2991,6 +3136,7 @@
     if(el.id==='pa-file'){
       try{
         const data=JSON.parse(await file.text());
+        if(data?.paidLink===1&&/^[0-9a-f]{32}$/.test(data.key))return askLink(data.key);
         if(data?.paidLock){
           if(!cryptoReady())return tell('This device cannot unlock protected records here. Use an up-to-date copy of Paid.','pa-bad');
           dialog('Unlock this backup',small('Enter the password you used when you saved this file.')+
@@ -3170,6 +3316,12 @@
         case 'addBusiness':addBusiness();break;
         case 'cancelAdd':cancelAdd();break;
         case 'removeBusiness':removeBusiness();break;
+        case 'unlink':dialog('Disconnect Paid from Claude?',small('Invoices already here stay. New ones from Claude no longer arrive.'),'Disconnect',async()=>{link=null;await keepLink();linkFrame?.remove();linkFrame=null;linkReady=false;redraw();tell('Disconnected.');});break;
+        case 'arrivedOpen':{
+          const r=arrived.splice(Number(key),1)[0];if(!r)break;
+          const i=books.indexOf(r.book),open=()=>{if(state.docs.includes(r.doc))select(r.doc);else showArrived();};
+          if(i>=0&&i!==current)switchTo(i,open);else open();break;
+        }
         case 'allBusinesses':allBusinesses();break;
         case 'bill':{
           const [bi,i]=key.split('.').map(Number);$('dialog').close();
