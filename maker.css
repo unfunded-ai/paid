@@ -35,6 +35,8 @@
 [data-pa] input[type=date]{appearance:none;height:46px;display:block}
 [data-pa] input[type=date]::-webkit-date-and-time-value{text-align:left}
 [data-pa] textarea{resize:vertical;padding-block:11px;min-height:80px}
+[data-pa] textarea[data-grow]{resize:none;overflow:hidden;min-height:46px;padding-block:11px;line-height:1.25}
+@supports (-webkit-touch-callout:none){[data-pa] textarea{padding-inline:9px}}
 [data-pa] :is(input,textarea)::placeholder{color:#85858B;opacity:1}
 [data-pa] select{padding-left:9px;cursor:pointer}
 [data-pa] :is(input,select,textarea):hover{border-color:#9B9BA1}

@@ -1196,7 +1196,7 @@
       (path==='customer.email'?' inputmode="email" autocomplete="email"':'');
     let control;
     if(Array.isArray(kind)) control=`<select ${data}>${options(kind,value)}</select>`;
-    else if(kind==='text') control=`<textarea ${attrs} rows="2">${esc(value)}</textarea>`;
+    else if(kind==='text') control=`<textarea ${attrs} rows="1" data-grow>${esc(value)}</textarea>`;
     else if(kind==='check') return `<label class="pa-check"><input type="checkbox" ${data} ${value?'checked':''}>${label}</label>`;
     else control=`<input ${attrs} value="${esc(value)}" ${kind==='decimal'?'inputmode="decimal"':`type="${kind || 'text'}"`}>`;
     return `<label>${label}${control}</label>`;
@@ -2059,13 +2059,32 @@
     root.lang=language();window.PaidAppLanguage=language();
     storageNote(); redraw();
   }
+  // Text boxes such as Address start one line tall, like the fields beside them, and grow with the text.
+  function grow(area){
+    if(!area.offsetParent)return;
+    area.style.height='';
+    const box=getComputedStyle(area),edge=parseFloat(box.borderTopWidth)+parseFloat(box.borderBottomWidth);
+    area.style.height=Math.max(area.scrollHeight+edge,parseFloat(box.minHeight)||0)+'px';
+  }
+  function sizeAreas(){root.querySelectorAll('textarea[data-grow]').forEach(grow);}
+  // Phone numbers tidy themselves when you leave the field: 8188257084 becomes 818 825 7084.
+  // Anything that is not a plain US or Central American number stays as typed.
+  function nicePhone(value){
+    const v=String(value).trim();
+    if(!/^[\d\s().+-]+$/.test(v))return value;
+    const d=v.replace(/\D/g,'');
+    if(d.length===10&&!v.startsWith('+'))return `${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`;
+    if(d.length===11&&d[0]==='1')return `+1 ${d.slice(1,4)} ${d.slice(4,7)} ${d.slice(7)}`;
+    if(d.length===8&&!v.startsWith('+'))return `${d.slice(0,4)} ${d.slice(4)}`;
+    return value;
+  }
   function redraw(){
     const warning=$('#pa-field-error')?.dataset.path;
     if(screen!=='editor') $('#pa-today').replaceChildren();
     const expanded = [...root.querySelectorAll('details[open]')].map(x=>x.id).filter(Boolean);
     $('#pa-body').innerHTML=screen==='welcome'?welcomeScreen():screen==='backup'?backupScreen():setting()?settings():screen==='editor'?editor():ledger();
     for(const id of expanded) if($('#'+id)) $('#'+id).open=true;
-    localize(root);help();
+    localize(root);help();sizeAreas();
     if(warning){
       const problem=issues(doc,key=>key===warning);
       if(problem&&$('[data-field="'+warning+'"]'))showProblem(problem,false);
@@ -2773,6 +2792,7 @@
 
   root.addEventListener('input',e=>{
     const el=e.target, path=el.dataset.field;
+    if(el.matches('textarea[data-grow]'))grow(el);
     if(el.getAttribute('aria-describedby')==='pa-payment-error'){
       const note=$('#pa-payment-error');
       note.textContent=tr(paymentProblem(el,E.totals(doc).due));
@@ -2826,8 +2846,13 @@
       redraw();$('[data-field="'+path+'"]').focus({preventScroll:true});
     }
   });
+  root.addEventListener('toggle',e=>{if(e.target.open)e.target.querySelectorAll('textarea[data-grow]').forEach(grow);},true);
   root.addEventListener('change',async e=>{
     const el=e.target;
+    if(el.type==='tel'&&el.dataset.field){
+      const nice=nicePhone(el.value);
+      if(nice!==el.value){el.value=nice;el.dispatchEvent(new Event('input',{bubbles:true}));}
+    }
     if(el.hasAttribute('data-filter')){ filter=el.value;redraw();return; }
     if(el.dataset.trip){
       const [i,key]=el.dataset.trip.split('.'),t=state.trips[Number(i)];
