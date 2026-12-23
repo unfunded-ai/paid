@@ -35,6 +35,7 @@
         add(d.paidDate||d.date,E.totals(d).total,d.method,d.number);
       }else if(d.type==='Invoice'){
         add(d.date,E.units(d.deposit),'Deposit');
+        // A credit carried over from another invoice is not a payment line, so it is never counted twice.
         for(const p of d.payments||[]) add(p.date,E.units(p.amount),p.method,p.receipt);
       }
     }
@@ -43,7 +44,7 @@
 
   function accountant(docs,year){
     const header=['Number','Date','Customer','Subtotal','Tax','Total','Paid','Method','Status',
-      'Type','Currency','Reference','Discount','Shipping','Late fee','Balance','Document amount'];
+      'Type','Currency','Reference','Discount','Shipping','Late fee','Balance','Document amount','Job site','PO number'];
     const rows=[];
     for(const d of docs){
       if(d.type==='Estimate') continue;
@@ -57,14 +58,14 @@
       const value=n=>sale?cents(n):'';
       rows.push([d.number,usDate(date),customerName(d),value(t.subtotal),value(total(t.taxes)),value(t.total),
         direct&&sale?cents(t.total):'',d.method,status,d.type,d.currency,d.reference,
-        value(t.discount),value(t.shipping),value(t.fee||0n),value(status==='Paid'?0n:t.due),cents(t.total)]);
+        value(t.discount),value(t.shipping),value(t.fee||0n),value(status==='Paid'?0n:t.due),cents(t.total),d.jobSite||'',d.poNumber||'']);
     }
     // Payments can fall in a different year from the invoice. A direct cash
     // sale already carries its amount in the Paid column on the receipt row.
     for(const p of income(docs)){
       if(!inYear(p.date,year) || p.number===p.receipt) continue;
       rows.push([p.number,usDate(p.date),customerName(p),'','','',cents(p.amount),p.method,'Paid',
-        'Payment',p.currency,p.receipt,'','','','','']);
+        'Payment',p.currency,p.receipt,'','','','','','','']);
     }
     if(!rows.length) return [];
     return [{name:'Paid for my accountant '+year+'.csv',text:'\uFEFF'+csv(header,rows)}];
@@ -93,26 +94,29 @@
     const rate=(amount*1000000000n+qty/2n)/qty;
     return (rate/10000000n)+'.'+String(rate%10000000n).padStart(7,'0').replace(/(\d{2,}?)0+$/,'$1');
   }
+  // Prices show at least two decimals, as before: 340.00, 0.1909.
+  const twoPlaces = v => { const [w,f='']=v.split('.'); return w+'.'+f.padEnd(2,'0'); };
   function invoiceRows(d,product){
     const t=E.totals(d), net=discounted(t.lines,t.discount);
     const fields=[d.number,customerName(d),usDate(d.date),usDate(d.due)];
     const row=(text,qty,rate,amount)=>[...fields,product,text,qty,rate,cents(amount),'N',''];
     const rows=net.map((amount,i)=>{
       const item=d.items[i], qty=E.units(item.qty,4);
-      const list=E.units(item.price,2,true);
+      // The price in ten-thousandths, so 0.1909 per square foot keeps its four decimals.
+      const list=E.priceUnits(item.price), rateText=twoPlaces(E.price(item.price)||'0');
       // For timed work, preserve the agreed hourly rate. Don't turn a
       // rounded quantity back into a different price for the customer.
       if(item.minutes && amount===E.lineGross(item)){
         const scale=100000000n;
         const hours=(BigInt(item.minutes)*scale+30n)/60n;
-        if(round(list*hours,scale)===amount){
+        if(round(list*hours,scale*100n)===amount){
           const value=(hours/scale)+'.'+String(hours%scale).padStart(8,'0');
-          return row(item.description,value.replace(/\.?0+$/,''),cents(list),amount);
+          return row(item.description,value.replace(/\.?0+$/,''),rateText,amount);
         }
         // Retain the exact charge and state the rate if decimal hours cannot express it.
-        return row(item.description+' ('+E.timeLabel(item.minutes)+' @ '+cents(list)+'/hr)','1',cents(amount),amount);
+        return row(item.description+' ('+E.timeLabel(item.minutes)+' @ '+rateText+'/hr)','1',cents(amount),amount);
       }
-      const rate=round(list*qty,10000n)===amount ? cents(list) : qty?rateFor(amount,qty):'0.00';
+      const rate=round(list*qty,1000000n)===amount ? rateText : qty?rateFor(amount,qty):'0.00';
       return row(item.description,E.decimal(item.qty,4),rate,amount);
     });
     const extra=(label,amount)=>{ if(amount) rows.push(row(label,'1',cents(amount),amount)); };

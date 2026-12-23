@@ -12,7 +12,7 @@
       {style:'currency', currency, minimumFractionDigits:2, maximumFractionDigits:2}));
     cents = BigInt(cents);
     // A credit line can be below zero. Format the amount, then put the minus in front.
-    if (cents < 0n) return '-' + money(-cents, currency);
+    if (cents < 0n) return '\u2212' + money(-cents, currency);
     const fraction = String(cents % 100n).padStart(2,'0');
     return formatters.get(currency).formatToParts(cents / 100n)
       .map(p => p.type === 'fraction' ? fraction : p.value).join('');
@@ -114,6 +114,31 @@
     const n = BigInt(whole + frac.padEnd(precision,'0'));
     return minus ? -n : n;
   }
+  // A line price may carry up to four decimals, like 0.1909 per square foot, and a minus
+  // for a credit. Everything a price meant before keeps its meaning: 1,500 is still
+  // fifteen hundred. Only a price that two decimals cannot hold is read with four.
+  function price(value) {
+    const s = String(value ?? '').trim();
+    const two = /^[-\u2212\u2013]?\s*0[.,]\d{3}$/.test(s) ? null : decimal(s, 2, true);
+    return two !== null ? two : decimal(s, 4, true);
+  }
+  // The price in ten-thousandths of the currency.
+  function priceUnits(value) {
+    const s = price(value) || '0', minus = s.startsWith('-');
+    const [whole, frac=''] = (minus ? s.slice(1) : s).split('.');
+    const n = BigInt(whole + frac.padEnd(4,'0'));
+    return minus ? -n : n;
+  }
+  // Show a price with two decimals, or all four when it needs them: $0.1909.
+  function unitMoney(value, currency) {
+    const n = priceUnits(value);
+    if (n % 100n === 0n) return money(n / 100n, currency);
+    if (n < 0n) return '\u2212' + unitMoney(String(price(value)).slice(1), currency);
+    money(0n, currency);
+    const digits = String(n % 10000n).padStart(4, '0').replace(/0+$/, '');
+    return formatters.get(currency).formatToParts(n / 10000n)
+      .map(p => p.type === 'fraction' ? digits.padEnd(2, '0') : p.value).join('');
+  }
   // Round half away from zero, the same way for charges and credits.
   const rounded = (a,b) => a < 0n ? -((-a + b/2n) / b) : (a + b/2n) / b;
   const percent = (amount,rate) => rounded(amount * units(rate,4),1000000n);
@@ -121,8 +146,8 @@
   const hourQuantity = minutes => String(Math.round(minutes*10000/60)/10000);
   const timeLabel = minutes => [Math.floor(minutes/60)+'h',minutes%60+'m'].join(' ');
   function lineGross(item) {
-    const price=units(item.price,2,true);
-    return item.minutes ? rounded(price*BigInt(item.minutes),60n) : rounded(price*units(item.qty,4),10000n);
+    const each=priceUnits(item.price);
+    return item.minutes ? rounded(each*BigInt(item.minutes),6000n) : rounded(each*units(item.qty,4),1000000n);
   }
   function totals(doc) {
     const gross = doc.items.map(lineGross);
@@ -137,12 +162,25 @@
     const reduction = doc.discountType === '%' ? percent(subtotal,doc.discount) : units(doc.discount);
     const discount = subtotal <= 0n ? 0n : reduction > subtotal ? subtotal : reduction;
     const base = subtotal - discount, shipping = units(doc.shipping);
-    const taxes = doc.taxes.map(t => percent(base,t.rate));
+    // Lines can be left out of tax. With every line taxed, tax is on the whole bill as always.
+    // Otherwise the taxed lines carry their share of the bill discount.
+    const taxed = doc.items.map(item => item.taxable !== false);
+    let taxBase = base;
+    if (taxed.some(t => !t)) {
+      const part = lines.reduce((n, v, i) => taxed[i] ? n + v : n, 0n);
+      const share = subtotal > 0n && part > 0n ? rounded(discount * part, subtotal) : 0n;
+      taxBase = part - share;
+      if (taxBase < 0n) taxBase = 0n;
+      if (taxBase > base) taxBase = base > 0n ? base : 0n;
+    }
+    const taxes = doc.taxes.map(t => percent(taxBase,t.rate));
     const fee = units(doc.appliedFee);
     const total = base + shipping + fee + taxes.reduce((a,b) => a+b, 0n);
     const deposit = units(doc.deposit);
-    const paid = (doc.payments||[]).reduce((n,p)=>n+units(p.amount),deposit);
-    return {lines,lineDiscounts,subtotal,discount,shipping,taxes,total,deposit,paid,fee,
+    // Credit carried over from an overpaid invoice counts as paid, but it is not new money.
+    const credited = doc.creditFrom ? units(doc.creditAmount) : 0n;
+    const paid = (doc.payments||[]).reduce((n,p)=>n+units(p.amount),deposit+credited);
+    return {lines,lineDiscounts,subtotal,discount,shipping,taxes,taxBase,taxed:taxed.some(t=>!t),credited,total,deposit,paid,fee,
       due:total>paid?total-paid:0n,credit:paid>total?paid-total:0n};
   }
   function today(date = new Date()) {
@@ -181,14 +219,14 @@
   function fresh(state,type='Invoice') {
     const date = today(), term = type === 'Estimate' ? '30' : state.defaults.term;
     return {...structuredClone(state.defaults),type,number:number(state,type).id,date,term,due:later(date,term),
-      paidDate:'',method:'',reference:'',receipt:'',invoice:'',sent:false,customer:{name:'',company:'',address:'',email:''},
+      paidDate:'',method:'',reference:'',receipt:'',invoice:'',sent:false,customer:{name:'',company:'',address:'',email:''},jobSite:'',poNumber:'',creditFrom:'',creditAmount:'',
       items:[item()],payments:[],attachments:[],void:false,partial:false,repeat:'',nextRepeat:'',repeatReady:false,appliedFee:'',discount:'',discountType:'%',shipping:'',deposit:''};
   }
   function item() {
-    return {description:'',price:'',qty:'1',minutes:0,medium:'',size:'',edition:'',picture:'',discount:'',discountType:'%'};
+    return {description:'',price:'',qty:'1',minutes:0,medium:'',size:'',edition:'',picture:'',discount:'',discountType:'%',taxable:true};
   }
   function initial() {
-    return {version:3,tools:{hours:false,discounts:false,charges:false,repeat:false,notes:false,attachments:false,costs:false,approval:false,statement:false,books:false,spending:false,trips:false},
+    return {version:3,tools:{hours:false,discounts:false,charges:false,repeat:false,notes:false,attachments:false,costs:false,approval:false,statement:false,books:false,spending:false,trips:false,poSite:false},
       approvals:[],costs:[],spending:[],trips:[],mileRate:'',corrections:[],guideStep:-1,quickbooksItem:'Services',deleted:[],created:0,changed:false,lastBackup:'',since:today(),configured:false,language:'en',guided:false,docs:[],active:'',next:{Invoice:1001,Estimate:1001,Receipt:1001},prefix:{Invoice:'INV-',Estimate:'EST-',Receipt:'REC-'},
       defaults:{business:{name:'',address:'',email:'',phone:'',website:'',tax:'',logo:'',art:false,accent:accents.Black},
         pay:{cashapp:'',zelle:'',venmo:'',paypal:'',bank:'',check:'',cash:false,qr:''},
@@ -365,6 +403,7 @@
     if (receipt) meta.push(['Paid on', doc.paidDate ? date(doc.paidDate) : ''], ['Paid by', [...new Set([...payments.map(p=>p.method),doc.method])].filter(Boolean).map(tr).join(' + ')]);
     else if (!doc.void) meta.push([estimate ? 'Valid until' : 'Due', doc.due ? date(doc.due) : (estimate ? '' : tr('On receipt'))]);
     if (doc.reference) meta.push([receipt ? 'Invoice' : 'Reference', doc.reference]);
+    if (clean(doc.poNumber)) meta.push(['PO number', clean(doc.poNumber)]);
     let rowY = y;
     for (const [label, value] of meta) {
       text(tr(label), R - 203, rowY, 11, 500, muted, 'left', 80);
@@ -384,6 +423,18 @@
         y += size + 4;
       }
     });
+    // The building or address the work was for, under the customer.
+    if (clean(doc.jobSite)) {
+      y += 8;
+      reserve(17);
+      text(tr('Job site'), L, y, 11, 600, muted);
+      y += 17;
+      for (const line of wrap(doc.jobSite, width - 222, 11)) {
+        reserve(15);
+        text(line, L, y, 11, 400, grey);
+        y += 15;
+      }
+    }
     if (sheet === recipientSheet) y = Math.max(y, rowY);
     y += 25;
 
@@ -410,6 +461,8 @@
         const detail = [item.medium, item.size, item.edition].filter(Boolean).join(' · ');
         if (detail) lines.push(...wrap(detail, limit, 10.5 * k).map(s => ({s, detail: true})));
       }
+      if (sums.taxed && item.taxable === false && sums.taxes.some(Boolean))
+        lines.push(...wrap(tr('No tax'), limit, 10.5 * k).map(s => ({s, detail: true})));
       const reduction = sums.lineDiscounts?.[i];
       if (reduction) {
         const rate = item.discountType === '%' ? ' (' + item.discount + '%)' : '';
@@ -433,7 +486,7 @@
           text(item.minutes?timeLabel(item.minutes):item.qty, qtyX, top + 1, 11.5 * k, 400, ink, 'right', 45);
           text(amount(sums.lines[i]), R, top + 1, 11.5 * k, 600, ink, 'right', 92);
           // An hours line says its price is per hour, so the customer sees the rate basis.
-          text(amount(units(item.price,2,true)) + (item.minutes ? (doc.lang === 'es' ? '/h' : '/hr') : ''), unitX, top + 1, 11.5 * k, 400, ink, 'right', 84);
+          text(unitMoney(item.price, doc.currency) + (item.minutes ? (doc.lang === 'es' ? '/h' : '/hr') : ''), unitX, top + 1, 11.5 * k, 400, ink, 'right', 84);
           holding = false;
         }
         for (let j = 0; j < count; j++) {
@@ -456,17 +509,22 @@
       if (clean(t.rate) && (Number(String(t.rate).replace(',', '.')) || sums.taxes[i])) {
         const label = clean(t.label) || 'Tax';
         const tax = label === 'Sales tax' || label === 'Tax' ? tr(label) : label;
-        amounts.push([tax + ' (' + t.rate + '%)', amount(sums.taxes[i])]);
+        // When some lines are not taxed, say what the tax was worked out on.
+        amounts.push([tax + ' (' + t.rate + '%' + (sums.taxed ? ' ' + tr('of') + ' ' + amount(sums.taxBase) : '') + ')', amount(sums.taxes[i])]);
       }
     });
     // Tax is worked out before shipping, so shipping comes after the tax lines, as on screen.
     if (sums.shipping) amounts.push([tr('Shipping'), amount(sums.shipping)]);
     if (sums.fee) amounts.push([tr('Late fee'), amount(sums.fee)]);
-    const received = doc.void ? 0n : receipt ? sums.total : (sums.paid || sums.deposit);
+    const received = doc.void ? 0n : receipt ? (sums.credit ? sums.paid : sums.total) : (sums.paid || sums.deposit);
     if (!partReceipt && (received || receipt || doc.void)) amounts.push([tr('Total'), amount(sums.total)]);
-    if (received && !partReceipt) {
+    // A credit from an earlier invoice gets its own line, so the customer sees where it came from.
+    const credit = !partReceipt && !doc.void && sums.credited;
+    if (credit) amounts.push([tr('Credit from') + ' ' + doc.creditFrom, '−' + amount(sums.credited)]);
+    const cash = received - (credit ? sums.credited : 0n);
+    if (cash && !partReceipt) {
       const key = receipt ? 'Payment received' : payments.length ? 'Paid so far' : 'Deposit paid';
-      amounts.push([tr(key), '−' + amount(received)]);
+      amounts.push([tr(key), '−' + amount(cash)]);
     }
     if (sums.credit && !doc.void) amounts.push([tr('Amount due'), amount(0n)]);
     const finalLabel = doc.void ? 'Void' : partReceipt ? 'Payment received' : sums.credit ? 'Credit' : receipt ? 'Balance due' :
@@ -594,6 +652,7 @@
     if (payments.length && !doc.partial) {
       const entries = payments.map(p => [date(p.date), tr(p.method), p.receipt, units(p.amount)]);
       if (sums.deposit) entries.unshift([date(doc.date), tr('Deposit paid'), '', sums.deposit]);
+      if (sums.credited) entries.unshift(['', tr('Credit from') + ' ' + doc.creditFrom, '', sums.credited]);
       y += 20;
       for (const [i, entry] of entries.entries()) {
         if (!i || y + 18 > bottom) {
@@ -884,12 +943,15 @@
     }
     let charged = 0n, paid = 0n, due = 0n, credits = 0n;
     const seen = new Set();
+    // Credit moved to a later invoice counts there, not on the invoice it came from.
+    const moved = bill => rows.filter(r => r.type==='Invoice' && r.creditFrom===bill.number);
     for (const bill of rows) {
       if (seen.has(bill.number)) continue;
       seen.add(bill.number);
       const sale = bill.type==='Receipt', s = totals(bill);
-      const received = sale ? s.total : s.paid;
-      const debt = sale ? 0n : s.due, credit = sale ? 0n : s.credit;
+      const gone = sale ? [] : moved(bill), used = gone.reduce((n,r) => n + units(r.creditAmount), 0n);
+      const received = sale ? s.total : s.paid - used;
+      const debt = sale ? 0n : s.due, credit = sale || s.credit < used ? 0n : s.credit - used;
       charged += s.total;
       paid += received;
       due += debt;
@@ -903,7 +965,9 @@
       else {
         // A deposit has no separate payment date. Never substitute the issue date.
         if (s.deposit) payment('','Deposit paid',s.deposit);
+        if (s.credited) payment('',tr('Credit from')+' '+bill.creditFrom,s.credited);
         for (const p of bill.payments || []) payment(p.date,p.method,units(p.amount));
+        for (const r of gone) payment('',tr('Credit used on')+' '+r.number,-units(r.creditAmount));
       }
       const need = 36 + (credit?15:0) + Math.min(6,detail.length)*15;
       if (seen.size===1 || paper.y + need > bottom) {
@@ -1000,5 +1064,5 @@
     return paper.done();
   }
 
-  window.PaidEngine = {statementPDF,approvalPDF,render,currencies,accents,types,methods,decimal,money,units,totals,lineGross,hourQuantity,timeLabel,payLink,today,later,dateLabel,esDate,status,number,fresh,item,initial};
+  window.PaidEngine = {statementPDF,approvalPDF,render,currencies,accents,types,methods,decimal,price,priceUnits,unitMoney,money,units,totals,lineGross,hourQuantity,timeLabel,payLink,today,later,dateLabel,esDate,status,number,fresh,item,initial};
 })();

@@ -9,7 +9,7 @@
   const optional={
     hours:['hours'],charges:['discounts','charges'],repeat:['repeat'],attach:['attachments'],sign:['notes'],
     costs:['costs'],approval:['approval'],quickbooks:['books'],accountant:['books'],
-    moneyOut:['spending'],miles:['trips'],made:['spending']
+    moneyOut:['spending'],miles:['trips'],made:['spending'],poSite:['poSite'],lineTax:['charges']
   };
   const selector = {
     here:'[data-ph-now]',tools:action('tools'),switchBusiness:action('businesses'),addBusiness:action('addBusiness'),
@@ -46,7 +46,9 @@
     income:action('money'),incomeTotals:'#pa-money',
     outTab:action('mtab:Out'),milesTab:action('mileage'),miles:action('mileage'),period:'[data-period]',
     outWhat:'#pa-out-what',outAmount:'#pa-out-amount',outCat:'#pa-out-cat',outPhoto:action('outPhoto'),outAdd:action('outAdd'),
-    tripFrom:'#pa-trip-from',tripTo:'#pa-trip-to',tripMiles:'#pa-trip-miles',tripWhy:'#pa-trip-why',tripRound:'#pa-trip-round',tripAdd:action('tripAdd')
+    tripFrom:'#pa-trip-from',tripTo:'#pa-trip-to',tripMiles:'#pa-trip-miles',tripWhy:'#pa-trip-why',tripRound:'#pa-trip-round',tripAdd:action('tripAdd'),
+    creditLink:'[data-act^="credit:"]',useCredit:'[data-act^="useCredit:"]',lineTax:'[data-act^="tax:"]',
+    jobSite:field('jobSite'),poNumber:field('poNumber')
   };
   const keyFor = el => {
     const jobField={'pa-cost-what':'costWhat','pa-cost-amount':'costAmount','pa-approval-what':'approvalWhat','pa-approval-amount':'approvalAmount','pa-signer':'signer'}[el.id];

@@ -190,7 +190,19 @@
         sub:'Paid adds up your miles and what they are worth at the IRS rate.',tour:'miles'}]},
     // (22 Dec 2026) The words on every PDF page are now real text too (paid.js, hiddenText). The PDFs look the same.
     {id:'2026-12-22',kicker:'New in Paid · December 2026',title:'Your PDFs can be searched now.',
-      lead:'The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.'}];
+      lead:'The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.'},
+    // (23 Dec 2026) Credits carried over, job site and PO number, tax on some lines, prices with four decimals.
+    {id:'2026-12-23',kicker:'New in Paid · December 2026',title:'Credits, job sites and tax on some lines.',
+      lead:'Four things small businesses asked for. Free, as always, and they stay on your device.',
+      items:[
+        {title:'Prices like $0.1909',text:'Price each now takes up to four decimals, for prices per square foot or per gallon.',
+          sub:'Paid rounds the line total to the cent.',tour:'unitPrice'},
+        {title:'Credits',text:'Take money off a bill, like a vacancy credit. Tap Make it a credit under a line.',
+          sub:'If a customer paid too much, record all of it. Paid offers the rest on their next invoice.',tour:'credit'},
+        {title:'Job site and PO number',text:'Show which building you worked at and the customer’s PO or work order number.',
+          sub:'They only appear on the invoice when you fill them in.',tour:'poSite'},
+        {title:'Tax on some lines only',text:'Leave a line out of sales tax, such as labor. Tap Don’t tax this line.',
+          sub:'The invoice shows what the tax was worked out on.',tour:'lineTax'}]}];
   const latestNews=newsList[newsList.length-1].id;
   let newsShown=false;
   function nextNews(){let seen='';try{seen=localStorage.getItem('paid-news')||'';}catch{return null;}return newsList.find(n=>n.id>seen)||null;}
@@ -264,7 +276,9 @@
   // Large text is the original layout. It is not written down, so copies of Paid from before
   // the text size choice can still open these records and backups.
   // Money out and Miles are only written down once used, for the same reason.
-  const unused=(k,v)=>(k==='spending'||k==='trips')&&(v===false||Array.isArray(v)&&!v.length)||k==='mileRate'&&v==='';
+  const unused=(k,v)=>(k==='spending'||k==='trips')&&(v===false||Array.isArray(v)&&!v.length)||k==='mileRate'&&v===''||
+    // Job site, PO number, carried credit and tax-free lines too (20 Dec 2026).
+    k==='poSite'&&v===false||['jobSite','poNumber','creditFrom','creditAmount'].includes(k)&&v===''||k==='taxable'&&v===true;
   const leanKey=(k,v)=>k==='textSize'&&v==='Large'||unused(k,v)?undefined:v;
   function lean(copy){
     for(const b of copy.version===4?copy.businesses:[copy]){
@@ -272,6 +286,11 @@
       for(const k of ['spending','trips','mileRate']){
         if(unused(k,b[k]))delete b[k];
         if(b.tools&&unused(k,b.tools[k]))delete b.tools[k];
+      }
+      if(b.tools&&unused('poSite',b.tools.poSite))delete b.tools.poSite;
+      for(const d of b.docs){
+        for(const k of ['jobSite','poNumber','creditFrom','creditAmount'])if(unused(k,d[k]))delete d[k];
+        for(const row of d.items||[])if(row.taxable===true)delete row.taxable;
       }
     }
     return copy;
@@ -566,6 +585,7 @@
   const toolNames=[
     ['hours','Hours and minutes'],['discounts','Discounts'],['charges','Tax, shipping and deposit'],
     ['repeat','Repeat invoice'],['notes','Notes and signature'],['attachments','Attachments for customers'],
+    ['poSite','PO number and job site'],
     ['costs','Private job costs'],['approval','Extra work and customer approval'],
     ['statement','Statement and customer PDFs'],['books','QuickBooks and my accountant'],
     ['spending','Money out'],['trips','Mileage book']
@@ -594,7 +614,7 @@
     attachments:'Add photos or PDFs for the customer.',costs:'See what you made on a job. Customers never see it.',
     approval:'Get a signature for extra work before you do it.',statement:'One page with everything a customer owes.',
     books:'Files for QuickBooks and your accountant.',spending:'Track what you spend, with receipt photos.',
-    trips:'Log the miles you drive for work.'};
+    trips:'Log the miles you drive for work.',poSite:'For customers who ask for their PO or work order number, or which building you worked at.'};
   function welcome(at=0,again=false){
     if(!again&&!setting())prior=null;
     screen='welcome';wstep=at;wback=again;wtools={...state.tools};
@@ -675,7 +695,7 @@
   }
   function chooseTools(){
     dialog('More tools',`<p class="pa-small" data-guide="tools">Choose what you use. Turn it off anytime. Saved work stays visible.</p>
-      <div class="pa-options">${toolNames.map(([k,label],i)=>`${[0,6,8].includes(i)?`<h4>${i===0?'On the invoice':i===6?'On the job':'Your records'}</h4>`:''}
+      <div class="pa-options">${toolNames.map(([k,label],i)=>`${[0,7,9].includes(i)?`<h4>${i===0?'On the invoice':i===7?'On the job':'Your records'}</h4>`:''}
         <label class="pa-check"><span>${esc(label)}</span><input type="checkbox" role="switch" data-tool="${k}" ${state.tools[k]?'checked':''}></label>`).join('')}</div>`,
       'Save choices',()=>{
         const next={...state.tools};
@@ -857,6 +877,12 @@
       if(book.tools&&typeof book.tools==='object'&&!Object.hasOwn(book.tools,k))book.tools[k]=false;
     }
     if(!Object.hasOwn(book,'mileRate'))book.mileRate='';
+    if(book.tools&&typeof book.tools==='object'&&!Object.hasOwn(book.tools,'poSite'))book.tools.poSite=false;
+    for(const d of Array.isArray(book.docs)?book.docs:[]){
+      if(!d||typeof d!=='object')continue;
+      for(const k of ['jobSite','poNumber','creditFrom','creditAmount'])if(!Object.hasOwn(d,k))d[k]='';
+      for(const row of Array.isArray(d.items)?d.items:[])if(row&&typeof row==='object'&&!Object.hasOwn(row,'taxable'))row.taxable=true;
+    }
     blank.spending=[{date:'',description:'',category:'',amount:'',currency:'',photo:''}];
     blank.trips=[{date:'',from:'',to:'',purpose:'',miles:'',round:false}];
     blank.approvals=[{id:'',source:'',description:'',amount:'',before:'',after:'',signer:'',signature:'',date:'',billed:'',
@@ -902,6 +928,7 @@
       }
       check([d.date,d.due,d.paidDate,d.nextRepeat].every(v=>!v||calendarDate(v)));
       check(!d.method||E.methods.includes(d.method));
+      check(d.creditFrom?E.units(d.creditAmount)>0n&&E.decimal(d.creditAmount)!==null:d.creditAmount==='');
       for(const p of d.payments){
         check(calendarDate(p.date)&&E.methods.includes(p.method)&&E.units(p.amount)>0n);
         if(p.receipt)check(records.get(p.receipt)?.type==='Receipt');
@@ -936,6 +963,7 @@
     check(!book.mileRate||E.decimal(book.mileRate,3)!==null&&E.units(book.mileRate,3)>0n);
     if(!records.has(book.active))book.active='';
     for(const d of book.docs) if(d.type==='Receipt'&&d.reference) check(ids.has(d.reference));
+    for(const d of book.docs) if(d.creditFrom) check(ids.has(d.creditFrom));
     for(const d of book.docs){
       if(d.receipt)check(records.get(d.receipt)?.type==='Receipt' && records.get(d.receipt).reference===d.number);
       if(d.invoice)check(records.get(d.invoice)?.type==='Invoice');
@@ -1128,7 +1156,7 @@
     const base=E.fresh(state,d.type);
     const days=Math.max(0,(Date.parse(d.due)-Date.parse(d.date))/86400000)||0;
     return {...clone(d),number:base.number,date,due:E.later(date,days),void:false,reference:'',receipt:'',invoice:'',
-      sent:false,paidDate:'',method:'',deposit:'',payments:[],partial:false,appliedFee:'',repeat:'',nextRepeat:'',repeatReady:false};
+      sent:false,paidDate:'',method:'',deposit:'',payments:[],partial:false,appliedFee:'',repeat:'',nextRepeat:'',repeatReady:false,creditFrom:'',creditAmount:''};
   }
   function scheduled(){
     for(const source of state.docs.slice()){
@@ -1225,7 +1253,7 @@
       if(d===doc || (items && d.currency!==doc.currency)) continue;
       for(const entry of items? d.items : [d.customer]){
         const key = items ? entry.description.trim() : (entry.name.trim() || entry.company.trim());
-        const label = items ? key+' · '+amount(E.units(entry.price,2,true)) : key+(entry.company && entry.name?' · '+entry.company:'')+(entry.email?' · '+entry.email:'');
+        const label = items ? key+' · '+E.unitMoney(entry.price,doc.currency) : key+(entry.company && entry.name?' · '+entry.company:'')+(entry.email?' · '+entry.email:'');
         if (key && !unique.has(label)) unique.set(label,entry);
       }
     }
@@ -1242,7 +1270,32 @@
       ${field('customer.name','Customer name','','Who is this for?')}
       ${field('customer.email','Customer email','email','Optional',254)}
       ${details('customer','Company and address',field('customer.company','Company, optional')+field('customer.address','Address','text','',360))}
+      ${enabled('poSite')||doc.jobSite||doc.poNumber?siteFields():''}
       </div></fieldset>`;
+  }
+  // Two optional boxes, side by side. Job sites used before for this customer are suggested.
+  // Money a customer overpaid on one invoice can go toward the next one.
+  const sameCustomer=(a,b)=>!!name(a)&&name(a).toLowerCase()===name(b).toLowerCase();
+  // The receipt of an invoice repeats its credit, so only invoices count here.
+  const creditUsers=src=>state.docs.filter(d=>d.type==='Invoice'&&!d.void&&d.creditFrom===src.number);
+  const creditUsed=src=>creditUsers(src).reduce((n,d)=>n+E.units(d.creditAmount),0n);
+  const creditLeft=src=>E.totals(src).credit-creditUsed(src);
+  // Money already moved to another invoice must not disappear from under it.
+  const creditInUse=src=>tell(tr('Its credit is used on {number}. Open that invoice and tap Remove credit first.').replace('{number}',creditUsers(src)[0].number),'pa-bad');
+  function creditOffer(){
+    if(doc.type!=='Invoice'||locked()||!state.docs.includes(doc))return '';
+    if(doc.creditFrom)return `<div class="pa-credit-note">${small(tr('Credit from')+' '+doc.creditFrom+' · '+amount(E.units(doc.creditAmount)))}${button('uncredit','Remove credit','pa-link')}</div>`;
+    const src=state.docs.find(d=>d!==doc&&d.type==='Invoice'&&!d.void&&d.currency===doc.currency&&sameCustomer(d,doc)&&creditLeft(d)>0n);
+    if(!src)return '';
+    const text=tr('{name} has {amount} credit from {number}.').replace('{name}',name(src)).replace('{amount}',amount(creditLeft(src))).replace('{number}',src.number.replace(/-/g,'\u2011'));
+    return `<div class="pa-credit-note"><p class="pa-small" data-raw>${esc(text)}</p>${button('useCredit:'+src.number,'Use it on this invoice','pa-link')}</div>`;
+  }
+  function siteFields(){
+    const who=name(doc).toLowerCase();
+    const sites=[...new Set(state.docs.filter(d=>d!==doc&&who&&name(d).toLowerCase()===who).map(d=>d.jobSite.trim()).filter(Boolean))];
+    return pair(field('jobSite','Job site','','Building or address',160).replace('data-field="jobSite"','data-field="jobSite" list="pa-sites" autocomplete="off"'),
+      field('poNumber','PO or work order number','','Optional',40))+
+      `<datalist id="pa-sites">${sites.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`;
   }
 
   function paperLanguage(){
@@ -1300,6 +1353,8 @@
     $('#pa-hours').oninput=$('#pa-minutes').oninput=()=>calculate(false);
     calculate(false);
   }
+  // Leaving a line out of tax is offered only when there is a tax and more than one line.
+  const taxChoice=row=>row.taxable===false||doc.items.length>1&&doc.taxes.some(t=>E.units(t.rate,4)>0n);
   function items(){
     const charges=doc.taxes.some(t=>t.rate)||!!(doc.shipping||doc.deposit);
     return `<fieldset id="pa-items"><legend>Items</legend><div class="pa-fields">${doc.business.art||!enabled('hours')?'':small('One line per part or rate. Put the unit in Description, like Pipe (ft) or Labor (hours).')}${pick(true)}
@@ -1312,12 +1367,14 @@
           <p class="pa-warning" data-price-error="${i}" role="alert" hidden></p>
           <div class="pa-line-tools">
           ${(enabled('hours')&&!doc.business.art)||v.minutes?button('time:'+i,'Hours and minutes','pa-link'):''}
-          ${button('credit:'+i,E.units(v.price,2,true)<0n?'Make it a charge':'Make it a credit','pa-link')}
           ${enabled('discounts')||v.discount?details('cut-'+i,'Item discount',pair(field(key+'discount','Item discount','decimal','0'),field(key+'discountType','Discount by',[['%','Percent'],['amount','Amount']])),!!v.discount):''}</div>
           ${doc.business.art?photo(key+'picture','picture')+field(key+'medium','Medium')+pair(field(key+'size','Size'),field(key+'edition','Edition')):''}
-          ${doc.items.length>1?button('drop:'+i,'Remove item','pa-link'):''}</div>`;
+          <div class="pa-line-more">${button('credit:'+i,E.priceUnits(v.price)<0n?'Make it a charge':'Make it a credit','pa-link')}
+          ${button('tax:'+i,v.taxable===false?'Tax this line':'Don’t tax this line','pa-link').replace('<button','<button'+(taxChoice(v)?'':' hidden'))}
+          ${doc.items.length>1?button('drop:'+i,'Remove item','pa-link'):''}</div></div>`;
       }).join('')}
       ${button('add','Add another item')}
+      <div id="pa-credit">${creditOffer()}</div>
       ${enabled('discounts')||doc.discount?pair(field('discount','Discount','decimal','0'),field('discountType','Discount by',[['%','Percent'],['amount','Amount']])):''}
       ${enabled('charges')||charges?details('extras','Tax, shipping and deposit',
         doc.taxes.map((v,i)=>pair(field('taxes.'+i+'.label','Tax name','','Tax '+(i+1),40),field('taxes.'+i+'.rate','Rate (%)','decimal','0'))).join('')+
@@ -1679,7 +1736,7 @@
     const q=query.trim().toLowerCase();
     const bills=state.docs.map((d,i)=>({d,i})).filter(({d})=>
       issued(d) &&
-      [d.number,d.receipt,d.customer.name,d.customer.company].some(value=>value.toLowerCase().includes(q)))
+      [d.number,d.receipt,d.customer.name,d.customer.company,d.jobSite||'',d.poNumber||''].some(value=>value.toLowerCase().includes(q)))
       .map(({d,i})=>({d,i,status:E.status(d),t:E.totals(d)}));
     const unpaid=bills.filter(b=>b.status!=='Paid'&&b.t.due>0n), late=unpaid.filter(b=>b.status==='Overdue');
     const settled=bills.filter(b=>b.status==='Paid');
@@ -1893,7 +1950,7 @@
     if(inMiles())return milesBook();
     const q=query.trim().toLowerCase();
     const rows=state.docs.slice().reverse().filter(d=>(!historyKey||personKey(d.customer)===historyKey)&&
-      [d.number,d.customer.name,d.customer.company].some(v=>v.toLowerCase().includes(q)));
+      [d.number,d.customer.name,d.customer.company,d.jobSite||'',d.poNumber||''].some(v=>v.toLowerCase().includes(q)));
     const owed=rows.filter(d=>d.type==='Invoice'&&['Sent','Overdue'].includes(E.status(d)));
     const income=window.PaidExports.income(rows), now=E.today(), prev=new Date(now+'T12:00:00');
     prev.setDate(1);prev.setMonth(prev.getMonth()-1);
@@ -2119,7 +2176,7 @@
         if(unclearQuantity(v.qty,d))yield [p+'qty','Check the quantity. Enter 1000 for a thousand or 1.25 for one and a quarter.'];
       }
       if(!v.price.trim()) yield [p+'price','Enter a price. For free work, enter 0.'];
-      else if(E.decimal(v.price,2,true)===null) yield [p+'price','Use numbers for the price, like 340 or 340.50. For a credit, -50.'];
+      else if(E.price(v.price)===null) yield [p+'price','Use numbers for the price, like 340 or 340.50. For a credit, -50.'];
     }
     for(const [i,v] of d.items.entries()){
       const gross=E.lineGross(v);
@@ -2132,6 +2189,12 @@
     const sub=E.totals(d).subtotal;
     if(d.discountType==='%'?E.units(d.discount,4)>1000000n:E.units(d.discount)>(sub>0n?sub:0n))
       yield ['discount','The discount cannot exceed the item total.'];
+    if(d.creditFrom&&E.units(d.creditAmount)>E.totals({...d,creditFrom:''}).due)
+      yield ['creditFrom','The credit is more than this bill now. Remove the credit, then use it again.'];
+    else if(d.creditFrom&&d.type==='Invoice'&&!d.receipt&&!d.void){
+      const src=find(d.creditFrom);
+      if(!src||src.void||creditLeft(src)<0n)yield ['creditFrom','The credit on the earlier invoice changed. Remove the credit, then use it again.'];
+    }
     // Credits can lower the bill, but never below zero.
     if(E.totals(d).total<0n){
       const last=d.items.reduce((n,v,i)=>E.lineGross(v)<0n?i:n,0);
@@ -2216,7 +2279,8 @@
     d.notes=tr('Thank you for your business.',d.lang);
     return d;
   }
-  const ambiguous=value=>/^\d{1,3}[.,]\d{3}$/.test(value.trim().replace(/^[-\u2212\u2013]\s*/,''));
+  // 0.125 can only be a price with three decimals, never a thousands group.
+  const ambiguous=value=>/^[1-9]\d{0,2}[.,]\d{3}$/.test(value.trim().replace(/^[-\u2212\u2013]\s*/,''));
   // A single separator followed by three digits can mean either a price
   // with too many decimals or a grouped amount. Leave existing records intact.
   const commaCurrency=d=>E.money(150n,d.currency).includes('1,50');
@@ -2227,31 +2291,36 @@
     const summary=$('#pa-cost-summary');if(summary)summary.innerHTML=costSummary();
     const t=E.totals(doc);
     root.querySelectorAll('[data-line]').forEach(el=>{
-      const i=el.dataset.line, invalid=E.decimal(doc.items[i].price,2,true)===null;
+      const i=el.dataset.line, invalid=E.price(doc.items[i].price)===null;
       const row=doc.items[i],badQty=row.qty.trim()&&!E.units(row.qty,4);
       const note=$('[data-price-error="'+i+'"]');
       const timeLike=!doc.business.art && /^\d+[.,](15|30|45)$/.test(row.qty.trim());
       const checkPrice=ambiguous(row.price),checkQty=ambiguous(row.qty);
-      note.hidden=!invalid&&!badQty&&!timeLike&&!checkPrice&&!checkQty&&!row.minutes;
+      const untaxed=row.taxable===false&&t.taxes.some(Boolean);
+      note.hidden=!invalid&&!badQty&&!timeLike&&!checkPrice&&!checkQty&&!row.minutes&&!untaxed;
       note.className=invalid||badQty||unclearPrice(row.price,doc)||unclearQuantity(row.qty,doc)?'pa-warning':'pa-small';
       note.textContent=badQty?tr(doc.business.art||!enabled('hours')?'Check quantity':'Use a quantity above zero. For time, tap Hours and minutes.'):
         invalid?tr('Use numbers for the price, like 340 or 340.50. For a credit, -50.'):
-        checkPrice?tr('Check price')+' · '+amount(E.units(row.price,2,true))+'. '+tr('Use 1000 for a thousand or 1.00 for one.'):
+        checkPrice?tr('Check price')+' · '+E.unitMoney(row.price,doc.currency)+'. '+tr('Use 1000 for a thousand or 1.00 for one.'):
         checkQty?tr('Check quantity')+' · '+String(Number(E.decimal(row.qty,4)))+'. '+tr('Enter 1000 for a thousand.'):
-        row.minutes?E.timeLabel(row.minutes)+' · '+amount(E.units(row.price,2,true))+' '+tr('per hour'):
-        timeLike?tr(enabled('hours')?'Billing for time? Use Hours and minutes to enter part of an hour.':'Billing for time? Turn on Hours and minutes in More tools.'):'';
+        row.minutes?E.timeLabel(row.minutes)+' · '+E.unitMoney(row.price,doc.currency)+' '+tr('per hour'):
+        timeLike?tr(enabled('hours')?'Billing for time? Use Hours and minutes to enter part of an hour.':'Billing for time? Turn on Hours and minutes in More tools.'):
+        untaxed?tr('No tax on this line.'):'';
       el.textContent=badQty?tr('Check quantity'):invalid?tr('Check price'):amount(t.lines[i]);
       const flip=$('[data-act="credit:'+i+'"]');
-      if(flip)flip.textContent=tr(E.units(row.price,2,true)<0n?'Make it a charge':'Make it a credit');
+      if(flip)flip.textContent=tr(E.priceUnits(row.price)<0n?'Make it a charge':'Make it a credit');
+      const taxLink=$('[data-act="tax:'+i+'"]');
+      if(taxLink)taxLink.hidden=!taxChoice(row);
     });
     if($('#pa-sums')){
       const line=(label,n)=>`<p><span>${esc(label)}</span><span>${n}</span></p>`;
       const simple=!t.discount&&!t.taxes.some(Boolean)&&!t.shipping&&!t.fee&&!t.paid;
       $('#pa-sums').innerHTML=simple?line(doc.type==='Estimate'?'Total':'Amount due',amount(t.total)):line('Subtotal',amount(t.subtotal))+
         (t.discount?line('Discount','−'+amount(t.discount)):'')+
-        t.taxes.map((n,i)=>n?line((doc.taxes[i].label==='Sales tax'?tr('Sales tax'):doc.taxes[i].label)+' '+doc.taxes[i].rate+'%',amount(n)):'').join('')+
+        t.taxes.map((n,i)=>n?line((doc.taxes[i].label==='Sales tax'?tr('Sales tax'):doc.taxes[i].label)+' '+doc.taxes[i].rate+'%'+(t.taxed?' '+tr('of')+' '+amount(t.taxBase):''),amount(n)):'').join('')+
         (t.shipping?line('Shipping',amount(t.shipping)):'')+(t.fee?line('Late fee',amount(t.fee)):'')+line('Total',amount(t.total))+
-        (t.paid?line(doc.payments.length?'Paid so far':'Deposit paid','−'+amount(t.paid)):'')+
+        (t.credited?line(tr('Credit from')+' '+doc.creditFrom,'−'+amount(t.credited)):'')+
+        (t.paid-t.credited?line(doc.payments.length?'Paid so far':'Deposit paid','−'+amount(t.paid-t.credited)):'')+
         (t.credit?line('Credit',amount(t.credit)):'')+(doc.type==='Estimate'?'':line(doc.payments.length?'Balance due':'Amount due',amount(t.due)));
       $('#pa-remind').innerHTML=E.status(doc)==='Overdue'?button('reminder:'+state.docs.indexOf(doc),'Copy a payment reminder'):'';
       localize($('#pa-sums'));localize($('#pa-remind'));
@@ -2259,6 +2328,8 @@
       if(sent) sent.disabled=doc.sent;
     }
     if($('.pa-current'))$('.pa-current').textContent=tr('Balance due')+' '+amount(t.due);
+    const offer=$('#pa-credit');
+    if(offer){offer.innerHTML=creditOffer();localize(offer);}
     $('#pa-today').innerHTML=todayLine();
     const showSample=!state.docs.includes(doc);
     const issue=issues(doc);
@@ -2360,7 +2431,7 @@
   }
   function reviewPrices(){
     if(step>=0&&step!==1)stepTo(1);
-    const index=doc.items.findIndex(row=>!E.units(row.price)||E.units(row.discount));
+    const index=doc.items.findIndex(row=>!E.priceUnits(row.price)||E.units(row.discount));
     const path=E.units(doc.discount)?'discount':'items.'+Math.max(index,0)+'.'+
       (index>=0&&E.units(doc.items[index].discount)?'discount':'price');
     const el=$('[data-field="'+path+'"]');
@@ -2531,9 +2602,9 @@
       const raw=$('#pa-amount').value.trim(), n=E.units(raw);
       const error=ambiguous(raw)?tr('Check the amount. Use 1000 for a thousand or 1.00 for one.'):
         !n?tr('Enter an amount above zero. To remove a mistake, use the link below.'):
-        n>max?tr('Maximum for this entry')+' · '+money(max>0n?max:0n):'';
+        n>max&&deposit?tr('Maximum for this entry')+' · '+money(max>0n?max:0n):'';
       $('#pa-payment-error').textContent=submit||raw?error:'';
-      $('#pa-remainder').textContent=error?'':tr('Balance after correction')+' · '+money(max-n);
+      $('#pa-remainder').textContent=error?'':n>max?overpaid(money(n-max)):tr('Balance after correction')+' · '+money(max-n);
       return error?null:n;
     }
     if(!sale){$('#pa-amount').oninput=()=>readAmount(false);readAmount(false);}
@@ -2567,7 +2638,8 @@
     const prevFull=find(d.receipt),prevPart=p.receipt?find(p.receipt):null;
     const retired=[...new Set([sale?d:null,prevFull,prevPart].filter(Boolean))];
     const paid=t.paid-E.units(before.amount)+E.units(change?.amount);
-    const settled=!sale&&paid===t.total&&paid>0n;
+    const settled=!sale&&paid>=t.total&&paid>0n;
+    if(!sale&&creditUsers(d).length&&(paid>t.total?paid-t.total:0n)<creditUsed(d))return creditInUse(d);
     const makePart=!sale&&!deposit&&change&&(!settled||d.payments.length>1)&&(prevPart?.partial||(!settled&&prevFull));
     const apply=()=>{
       if(!state.docs.includes(d)||d.void)return;
@@ -2615,7 +2687,7 @@
     const r={...clone(invoice),type:'Receipt',date:p.date,due:p.date,paidDate:p.date,method:p.method,reference:invoice.number,
       receipt:'',invoice:'',repeat:'',nextRepeat:'',repeatReady:false,sent:false,partial};
     if(partial){
-      Object.assign(r,{items:[{...E.item(),description:'Partial payment',price:p.amount}],payments:[],discount:'',deposit:'',appliedFee:'',shipping:'',taxes:E.initial().defaults.taxes,attachments:[]});
+      Object.assign(r,{items:[{...E.item(),description:'Partial payment',price:p.amount}],payments:[],discount:'',deposit:'',appliedFee:'',shipping:'',taxes:E.initial().defaults.taxes,attachments:[],creditFrom:'',creditAmount:''});
     }
     append(r);
     if(!partial) invoice.receipt=r.number;
@@ -2626,6 +2698,7 @@
     const r=issueReceipt(invoice,partial?p:latestPayment(invoice)||p,partial);
     state.changed=true;select(r);
   }
+  const overpaid=text=>tr('{amount} more than the balance. Paid keeps it as credit for their next invoice.').replace('{amount}',text);
   function paymentProblem(el,due){
     const value=el.value.trim();
     if(el.id==='pa-paid-date'&&(!value||value>E.today()))return 'Choose today or an earlier payment date.';
@@ -2633,7 +2706,7 @@
     if(el.id==='pa-amount'){
       if(ambiguous(value))return 'Check the amount. Use 1000 for a thousand or 1.00 for one.';
       const amount=E.units(value);
-      if(!value||E.decimal(value)===null||(!amount&&due)||amount>due)return 'Enter a payment up to the balance due.';
+      if(!value||E.decimal(value)===null||!amount!==!due)return 'Enter the amount you received.';
     }
     return '';
   }
@@ -2681,17 +2754,17 @@
         const record=()=>{
           if(value)invoice.payments.push(p);
           invoice.repeatReady=false;
-          if(value===due)receiptFor(invoice,p,false);
+          if(value>=due)receiptFor(invoice,p,false);
           else {save();redraw();tell(tr('Payment recorded.')+' '+tr('Balance due')+' '+amount(E.totals(doc).due),'pa-good');}
         };
-        if(value===due)start(record);else record();
+        if(value>=due)start(record);else record();
       });
     if(!sale){
       const field=$('#pa-amount'), preview=$('#pa-remainder');
       function showBalance(){
         const value=E.units(field.value);
         const problem=paymentProblem(field,due);
-        preview.textContent=problem?'':tr('Balance after this payment')+' · '+amount(due-value);
+        preview.textContent=problem?'':value>due?overpaid(amount(value-due)):tr('Balance after this payment')+' · '+amount(due-value);
         $('#pa-payment-error').textContent=field.value.trim()?tr(problem):'';
       }
       field.oninput=showBalance;
@@ -2717,6 +2790,7 @@
     const keepJob=jobCosts(d).length>0||approvalsFor(d).length>0;
     const cancel=d.sent||d.payments.length||d.receipt||keepJob;
     if(d.void||d.invoice||d.paidDate||d.payments.length||d.receipt) return;
+    if(creditUsers(d).length)return creditInUse(d);
     dialog((cancel?'Void ':'Delete ')+d.number+'?',small(keepJob?'Are you sure? The job records will stay here. This cannot be undone.':cancel?'Are you sure? This keeps the number and removes the balance. This cannot be undone.':'Are you sure you want to delete this draft? This cannot be undone.'),cancel?(d.type==='Estimate'?'Void estimate':'Void invoice'):'Delete draft',()=>{
       if(cancel){d.void=true;d.repeat='';}
       else{
@@ -3180,11 +3254,26 @@
         case 'top': go('#pa-top');break;
         case 'prev':case 'next':page+=act==='prev'?-1:1;showPage();break;
         case 'time':enterTime(Number(key));break;
+        case 'tax':{
+          const row=doc.items[key];
+          row.taxable=row.taxable===false;
+          update('items.'+key+'.taxable');redraw();break;
+        }
+        case 'useCredit':{
+          const src=find(key),due=E.totals({...doc,creditFrom:''}).due,left=src?creditLeft(src):0n;
+          if(due<=0n){tell('Add the work first, then use the credit.');break;}
+          const use=left<due?left:due;
+          if(use<=0n)break;
+          doc.creditFrom=src.number;doc.creditAmount=fixed(use);
+          update('creditFrom');redraw();tell(tr('Credit used')+' · '+amount(use),'pa-good');break;
+        }
+        case 'uncredit':
+          doc.creditFrom='';doc.creditAmount='';update('creditFrom');redraw();break;
         case 'credit':{
           // Phones' number pads have no minus key. This turns a line into a credit and back.
           const row=doc.items[key],raw=row.price.trim(),field=$('[data-field="items.'+key+'.price"]');
-          row.price=/^[-\u2212\u2013]/.test(raw)?raw.replace(/^[-\u2212\u2013]\s*/,''):raw&&E.units(raw,2,true)?'-'+raw:raw;
-          if(!raw||!E.units(raw,2,true)){field?.focus();tell('Enter the amount first, then tap Make it a credit.');break;}
+          row.price=/^[-\u2212\u2013]/.test(raw)?raw.replace(/^[-\u2212\u2013]\s*/,''):raw&&E.priceUnits(raw)?'-'+raw:raw;
+          if(!raw||!E.priceUnits(raw)){field?.focus();tell('Enter the amount first, then tap Make it a credit.');break;}
           if(field)field.value=row.price;
           update('items.'+key+'.price');redraw();break;
         }

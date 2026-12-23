@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'none'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-cdSeLm98sHb5bZFkDwQ0Lu+ZI5jzOJd7R7YnWSz5U0o=' 'sha256-2JHdOSGG00g4HPCzAcHBli+yUSn4XukRNhm7bmzmDoM=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-lS87WqqhxC5rWQq277ozabAL5ShTBzziRbm1zfYUY1M=' 'sha256-1VFrRwJ1GRXelRP2VxWn6c70Xn4PAy3VlaRXA31ZLk4=' 'sha256-7XRGIDrRdRxcUPcNGvFWmm8uYAPbhJhU6fH6Piajr3M=' 'sha256-rTxloS2MIuPu0lFigAKBNyLrvUNMEfwzJB9HEq0Vc3E='; style-src 'sha256-gUSmt51UYaF7PWXb8LzlFIuk41P2mXinHCKZVYOscBU=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'none'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-pcUEEOTJHacYwHAr0xnx8jAFAAZ02KQkd/N1rzoPnVw=' 'sha256-7IDk1Xsc59qJAgGUf2MSuKpLGa8w+YGoDimZnvPmjc0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-j+R/+n1bXIQdzpWuXoSTwhZ5O/PuDE/msZSXY9QLtyU='; style-src 'sha256-r1uex6altR7C4kkLhqOB+orEzGbUhAALggtWIAw0gWw=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
@@ -693,6 +693,14 @@ body { background: #F5F5F7; margin: 0; padding: 0 18px 56px; }
 [data-pa] .pa-credit{margin:0;text-align:left;font:400 14px/1.45 var(--pa-font);color:#6E6E73;letter-spacing:0}
 [data-pa] .ph-dialog .pa-credit{margin:14px 0 4px}
 [data-pa] .pa-credit a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding:12px 4px;margin:0 -4px}
+/* (23 Dec 2026) The small links under a line, and the credit a customer has left from an overpaid invoice */
+[data-pa] .pa-line-more{display:flex;flex-wrap:wrap;align-items:center;gap:2px 24px}
+[data-pa] .pa-line-more:not(:has(*)){display:none}
+[data-pa] .pa-line-more button{font-size:15px}
+[data-pa] .pa-line-more button[hidden]{display:none}
+[data-pa] #pa-credit:empty{display:none}
+[data-pa] .pa-credit-note{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;border-radius:14px;background:#fff}
+[data-pa] .pa-credit-note p{margin:0}
 
 </style>
 </head>
@@ -3832,7 +3840,6 @@ window.PaidWords.en = {
     "Record payment": "Record payment",
     "Choose today or an earlier payment date.": "Choose today or an earlier payment date.",
     "Choose how the customer paid.": "Choose how the customer paid.",
-    "Enter a payment up to the balance due.": "Enter a payment up to the balance due.",
     "Payment recorded.": "Payment recorded.",
     "Make a payment receipt": "Make a payment receipt",
     "Remove late fee": "Remove late fee",
@@ -5323,7 +5330,7 @@ window.PaidWords.en = {
             "text": "Check the remaining balance and tap Record payment. To fix a mistake later, open the invoice and tap Correct payment beside the entry."
           }
         ],
-        "tip": "Only record money you actually received. When the balance reaches zero, Paid makes a receipt for the full amount. If Next stops, check Amount received, Date paid and how the customer paid. Use today’s date or an earlier one.",
+        "tip": "Only record money you actually received. When the balance reaches zero, Paid makes a receipt for the full amount. If they paid too much, enter all of it. Paid keeps the rest as credit for their next invoice. If Next stops, check Amount received, Date paid and how the customer paid. Use today’s date or an earlier one.",
         "tags": [
           "paid",
           "full payment",
@@ -6266,6 +6273,7 @@ window.PaidWords.en = {
   Object.assign(w.ui,{"All saved": "All saved", "trip": "trip", "trips": "trips", "Your mileage book is saved on this device.": "Your mileage book is saved on this device.", "Press Enter or tap Add. The line is saved and a new empty line opens underneath. Every line saves itself.": "Press Enter or tap Add. The line is saved and a new empty line opens underneath. Every line saves itself."});
   Object.assign(w.ui,{"The customer already has this bill. If you change it, send them the new PDF.": "The customer already has this bill. If you change it, send them the new PDF.", "Cash receipt": "Cash receipt", "Your documents": "Your documents", "A minus makes the price a credit. To charge for it, remove the minus.": "A minus makes the price a credit. To charge for it, remove the minus.", "The deposit is more than the total. Check the amount.": "The deposit is more than the total. Check the amount."});
   Object.assign(w.ui,{"Make it a credit": "Make it a credit", "Make it a charge": "Make it a charge", "Enter the amount first, then tap Make it a credit.": "Enter the amount first, then tap Make it a credit.", "For a credit, keep the quantity and put the minus in the price, like -50.": "For a credit, keep the quantity and put the minus in the price, like -50.", "Use numbers for the price, like 340 or 340.50. For a credit, -50.": "Use numbers for the price, like 340 or 340.50. For a credit, -50.", "A credit takes no discount. Leave Item discount empty.": "A credit takes no discount. Leave Item discount empty.", "The credits are bigger than the charges. The total can’t go below zero.": "The credits are bigger than the charges. The total can’t go below zero."});
+  Object.assign(w.ui,{"PO number and job site": "PO number and job site", "For customers who ask for their PO or work order number, or which building you worked at.": "For customers who ask for their PO or work order number, or which building you worked at.", "Job site": "Job site", "Building or address": "Building or address", "PO or work order number": "PO or work order number", "PO number": "PO number", "Don’t tax this line": "Don’t tax this line", "Tax this line": "Tax this line", "No tax on this line.": "No tax on this line.", "No tax": "No tax", "Credit from": "Credit from", "Remove credit": "Remove credit", "{name} has {amount} credit from {number}.": "{name} has {amount} credit from {number}.", "Use it on this invoice": "Use it on this invoice", "Add the work first, then use the credit.": "Add the work first, then use the credit.", "Credit used": "Credit used", "The credit is more than this bill now. Remove the credit, then use it again.": "The credit is more than this bill now. Remove the credit, then use it again.", "Credits, job sites and tax on some lines.": "Credits, job sites and tax on some lines.", "Four things small businesses asked for. Free, as always, and they stay on your device.": "Four things small businesses asked for. Free, as always, and they stay on your device.", "Credits": "Credits", "Take money off a bill, like a vacancy credit. Tap Make it a credit under a line.": "Take money off a bill, like a vacancy credit. Tap Make it a credit under a line.", "Enter the amount you received.": "Enter the amount you received.", "{amount} more than the balance. Paid keeps it as credit for their next invoice.": "{amount} more than the balance. Paid keeps it as credit for their next invoice.", "Its credit is used on {number}. Open that invoice and tap Remove credit first.": "Its credit is used on {number}. Open that invoice and tap Remove credit first.", "The credit on the earlier invoice changed. Remove the credit, then use it again.": "The credit on the earlier invoice changed. Remove the credit, then use it again.", "If a customer paid too much, record all of it. Paid offers the rest on their next invoice.": "If a customer paid too much, record all of it. Paid offers the rest on their next invoice.", "Job site and PO number": "Job site and PO number", "Show which building you worked at and the customer’s PO or work order number.": "Show which building you worked at and the customer’s PO or work order number.", "They only appear on the invoice when you fill them in.": "They only appear on the invoice when you fill them in.", "Tax on some lines only": "Tax on some lines only", "Leave a line out of sales tax, such as labor. Tap Don’t tax this line.": "Leave a line out of sales tax, such as labor. Tap Don’t tax this line.", "The invoice shows what the tax was worked out on.": "The invoice shows what the tax was worked out on.", "Prices like $0.1909": "Prices like $0.1909", "Price each now takes up to four decimals, for prices per square foot or per gallon.": "Price each now takes up to four decimals, for prices per square foot or per gallon.", "Paid rounds the line total to the cent.": "Paid rounds the line total to the cent."});
   const h=w.help;
   w.help.fields['items.price']=['19.99',"Enter the price for one piece, foot or hour. For a credit, like a vacancy credit, put a minus in front: -50. Or tap Make it a credit."];
   Object.assign(h.fields,{
@@ -6325,6 +6333,9 @@ window.PaidWords.en = {
       steps:[{target:'period',text:'Choose a time, such as This quarter.'},
         {target:'incomeTotals',text:'Here is money in, money out, what you made and the tax you collected.'}],
       tip:'What you made is money in minus money out.'});
+  Object.assign(h.fields,{"items.price": ["19.99", "Enter the price for one piece, foot or hour. Up to four decimals, like 0.1909 per square foot. For a credit, put a minus in front, like -50, or tap Make it a credit."], "jobSite": ["Riverside", "The building or address where you did the work. Sites you used before for this customer are suggested."], "poNumber": ["PO-4471", "The customer’s purchase order or work order number, if they gave you one."]});
+  Object.assign(h.missingByKey,{"useCredit": "This shows on a new invoice when the same customer has credit left from an invoice they overpaid.", "lineTax": "Add a tax rate and at least two lines. Then Don’t tax this line shows under each line."});
+  h.topics.push(...[{"id": "credit", "group": 1, "screen": "editor", "title": "Give a credit or take money off", "path": "Items → Make it a credit", "keywords": "credit vacancy credit refund minus negative take money off allowance adjustment deduct reduce the bill back charge discount line", "tags": ["credit", "minus", "refund"], "steps": [{"target": "price", "text": "Type the amount of the credit, such as 770.76."}, {"target": "creditLink", "text": "Tap Make it a credit. On a computer you can also type a minus in front, like -770.76."}], "tip": "A credit lowers the bill, but never below zero. Tap Make it a charge to undo it."}, {"id": "carryCredit", "group": 1, "screen": "editor", "title": "Use money a customer overpaid", "path": "New invoice for the same customer → Use it on this invoice", "keywords": "overpaid overpayment paid too much credit balance carry forward next invoice prepaid apply credit leftover money", "tags": ["credit", "overpaid"], "steps": [{"target": "customer", "text": "Start an invoice for the customer who overpaid. Use the same name."}, {"target": "useCredit", "text": "Tap Use it on this invoice. Paid takes the credit off this bill."}], "tip": "First record everything they paid on the earlier invoice, even when it is more than the balance. The new invoice shows Credit from, with that invoice’s number. Tap Remove credit to undo it."}, {"id": "poSite", "group": 1, "screen": "editor", "title": "Add a job site or PO number", "path": "More tools → PO number and job site → Save choices. Customer → Job site", "keywords": "po purchase order work order number job site property building address location where the work was reference", "tags": ["job site", "po number"], "steps": [{"target": "jobSite", "text": "Type the building or address where you did the work, such as Riverside. Sites you used before for this customer are suggested."}, {"target": "poNumber", "text": "If the customer gave you a PO or work order number, type it here. Otherwise leave it empty."}], "tip": "Both show on the invoice only when you fill them in. Search finds invoices by job site or PO number."}, {"id": "lineTax", "group": 1, "screen": "editor", "title": "Charge tax on some lines only", "path": "More tools → Tax, shipping and deposit → Save choices. Items → Don’t tax this line", "keywords": "tax some lines labor not taxable materials taxable exempt tax free nontaxable mixed tax per line sales tax only on parts", "tags": ["tax", "labor"], "steps": [{"target": "taxRate", "text": "Enter your tax rate, such as 9.5."}, {"target": "lineTax", "text": "Under a line that is not taxed, such as labor, tap Don’t tax this line."}], "tip": "The invoice shows which lines have no tax and what the tax was worked out on."}, {"id": "unitPrice", "group": 1, "screen": "editor", "title": "Use a price per square foot or gallon", "path": "Items → Quantity and Price each", "keywords": "price per square foot sq ft sf rate per gallon per unit decimals 0.1909 four decimals cents fraction small price rate", "tags": ["price", "square foot"], "steps": [{"target": "quantity", "text": "Type how many, such as 34359 square feet."}, {"target": "price", "text": "Type the price for one, with up to four decimals, such as 0.1909."}], "tip": "Paid rounds the line total to the cent."}]);
 })(window.PaidWords.en);
 
 </script>
@@ -6733,7 +6744,6 @@ window.PaidWords.es = {
     "Record payment": "Registrar pago",
     "Choose today or an earlier payment date.": "Elige la fecha de hoy o una fecha anterior.",
     "Choose how the customer paid.": "Elige cómo pagó el cliente.",
-    "Enter a payment up to the balance due.": "Escribe el monto que recibiste. No puede ser mayor que el saldo pendiente.",
     "Payment recorded.": "Pago registrado.",
     "Make a payment receipt": "Crear recibo de pago",
     "Remove late fee": "Quitar recargo por atraso",
@@ -8313,7 +8323,7 @@ window.PaidWords.es = {
             "text": "Revisa el saldo pendiente y toca Registrar pago. Para corregir un error, abre la factura y toca Corregir pago junto al pago que quieras cambiar."
           }
         ],
-        "tip": "Registra solo el dinero que ya recibiste. Cuando el saldo llega a cero, Paid crea un recibo por el total. Si Siguiente no avanza, revisa el monto, la fecha y la forma de pago. Usa la fecha de hoy o una anterior.",
+        "tip": "Registra solo el dinero que ya recibiste. Cuando el saldo llega a cero, Paid crea un recibo por el total. Si te pagaron de más, escribe todo. Paid guarda el resto como crédito para su próxima factura. Si Siguiente no avanza, revisa el monto, la fecha y la forma de pago. Usa la fecha de hoy o una anterior.",
         "tags": [
           "pagado",
           "pago completo",
@@ -9270,6 +9280,7 @@ window.PaidWords.es = {
   Object.assign(w.ui,{"All saved": "Todo guardado", "trip": "viaje", "trips": "viajes", "Your mileage book is saved on this device.": "Tu registro de millas está guardado en este dispositivo.", "Press Enter or tap Add. The line is saved and a new empty line opens underneath. Every line saves itself.": "Presiona Enter o toca Agregar. La línea se guarda y se abre una línea vacía debajo. Cada línea se guarda sola."});
   Object.assign(w.ui,{"The customer already has this bill. If you change it, send them the new PDF.": "El cliente ya tiene esta factura. Si la cambias, mándale el PDF nuevo.", "Cash receipt": "Recibo de venta", "Your documents": "Tus documentos", "A minus makes the price a credit. To charge for it, remove the minus.": "El signo menos convierte el precio en un crédito. Para cobrarlo, quita el signo menos.", "The deposit is more than the total. Check the amount.": "El anticipo es mayor que el total. Revisa la cantidad."});
   Object.assign(w.ui,{"Make it a credit": "Restar del total", "Make it a charge": "Sumar al total", "Enter the amount first, then tap Make it a credit.": "Escribe primero la cantidad y luego toca Restar del total.", "For a credit, keep the quantity and put the minus in the price, like -50.": "Para un crédito, deja la cantidad y pon el signo menos en el precio, como -50.", "Use numbers for the price, like 340 or 340.50. For a credit, -50.": "Escribe el precio con números, como 340 o 340.50. Para un crédito, -50.", "A credit takes no discount. Leave Item discount empty.": "Un crédito no lleva descuento. Deja vacío el Descuento del renglón.", "The credits are bigger than the charges. The total can’t go below zero.": "Los créditos son mayores que los cobros. El total no puede quedar por debajo de cero."});
+  Object.assign(w.ui,{"PO number and job site": "Número de orden y lugar de trabajo", "For customers who ask for their PO or work order number, or which building you worked at.": "Para clientes que piden su número de orden de compra o de trabajo, o en qué edificio trabajaste.", "Job site": "Lugar de trabajo", "Building or address": "Edificio o dirección", "PO or work order number": "N.º de orden de compra o de trabajo", "PO number": "N.º de orden", "Don’t tax this line": "No cobrar impuesto aquí", "Tax this line": "Cobrar impuesto aquí", "No tax on this line.": "Este renglón no lleva impuesto.", "No tax": "Sin impuesto", "Credit from": "Crédito de", "Remove credit": "Quitar crédito", "{name} has {amount} credit from {number}.": "{name} tiene un crédito de {amount} de {number}.", "Use it on this invoice": "Usarlo en esta factura", "Add the work first, then use the credit.": "Primero agrega el trabajo y luego usa el crédito.", "Credit used": "Crédito usado", "The credit is more than this bill now. Remove the credit, then use it again.": "El crédito ahora es mayor que esta factura. Quita el crédito y vuelve a usarlo.", "Credits, job sites and tax on some lines.": "Créditos, lugares de trabajo e impuesto en algunos renglones.", "Four things small businesses asked for. Free, as always, and they stay on your device.": "Cuatro cosas que pidieron los pequeños negocios. Gratis, como siempre, y se quedan en tu dispositivo.", "Credits": "Créditos", "Take money off a bill, like a vacancy credit. Tap Make it a credit under a line.": "Descuenta dinero de una factura, como un crédito por desocupación. Toca Restar del total debajo de un renglón.", "Enter the amount you received.": "Escribe el monto que recibiste.", "{amount} more than the balance. Paid keeps it as credit for their next invoice.": "{amount} más que el saldo. Paid lo guarda como crédito para su próxima factura.", "Its credit is used on {number}. Open that invoice and tap Remove credit first.": "Su crédito ya se usó en {number}. Abre esa factura y toca Quitar crédito primero.", "The credit on the earlier invoice changed. Remove the credit, then use it again.": "El crédito de la factura anterior cambió. Quita el crédito y vuelve a usarlo.", "If a customer paid too much, record all of it. Paid offers the rest on their next invoice.": "Si un cliente pagó de más, registra todo. Paid te ofrece el resto en su próxima factura.", "Job site and PO number": "Lugar de trabajo y número de orden", "Show which building you worked at and the customer’s PO or work order number.": "Muestra en qué edificio trabajaste y el número de orden de compra o de trabajo del cliente.", "They only appear on the invoice when you fill them in.": "Solo aparecen en la factura cuando los llenas.", "Tax on some lines only": "Impuesto solo en algunos renglones", "Leave a line out of sales tax, such as labor. Tap Don’t tax this line.": "Deja un renglón sin impuesto, como la mano de obra. Toca No cobrar impuesto aquí.", "The invoice shows what the tax was worked out on.": "La factura muestra sobre qué cantidad se calculó el impuesto.", "Prices like $0.1909": "Precios como $0.1909", "Price each now takes up to four decimals, for prices per square foot or per gallon.": "Precio por unidad ahora acepta hasta cuatro decimales, para precios por pie cuadrado o por galón.", "Paid rounds the line total to the cent.": "Paid redondea el total del renglón al centavo."});
   const h=w.help;
   w.help.fields['items.price']=['19.99',"Escribe el precio por pieza, pie u hora. Para un crédito, como un descuento por cliente frecuente, pon un signo menos delante: -50. O toca Restar del total."];
   Object.assign(h.fields,{
@@ -9329,7 +9340,13 @@ window.PaidWords.es = {
       steps:[{target:'period',text:'Elige un tiempo, como Este trimestre.'},
         {target:'incomeTotals',text:'Aquí están tus entradas, tus gastos, lo que ganaste y el impuesto que cobraste.'}],
       tip:'Lo que ganaste son tus entradas menos tus gastos.'});
+  Object.assign(h.fields,{"items.price": ["19.99", "Escribe el precio por pieza, pie u hora. Hasta cuatro decimales, como 0.1909 por pie cuadrado. Para un crédito, pon un signo menos delante, como -50, o toca Restar del total."], "jobSite": ["Riverside", "El edificio o la dirección donde hiciste el trabajo. Se sugieren los lugares que ya usaste con este cliente."], "poNumber": ["PO-4471", "El número de orden de compra o de trabajo del cliente, si te dio uno."]});
+  Object.assign(h.missingByKey,{"useCredit": "Esto aparece en una factura nueva cuando el mismo cliente tiene crédito de una factura que pagó de más.", "lineTax": "Agrega una tasa de impuesto y al menos dos renglones. Entonces aparece No cobrar impuesto aquí debajo de cada uno."});
+  h.topics.push(...[{"id": "credit", "group": 1, "screen": "editor", "title": "Dar un crédito o descontar dinero", "path": "Productos y servicios → Restar del total", "keywords": "crédito credito desocupación reembolso menos negativo descontar rebaja ajuste reducir la factura devolución", "tags": ["crédito", "menos"], "steps": [{"target": "price", "text": "Escribe la cantidad del crédito, como 770.76."}, {"target": "creditLink", "text": "Toca Restar del total. En una computadora también puedes poner un signo menos delante, como -770.76."}], "tip": "Un crédito baja la factura, pero nunca por debajo de cero. Toca Sumar al total para deshacerlo."}, {"id": "carryCredit", "group": 1, "screen": "editor", "title": "Usar dinero que un cliente pagó de más", "path": "Factura nueva para el mismo cliente → Usarlo en esta factura", "keywords": "pagó de más sobrepago pago de más crédito saldo a favor siguiente factura aplicar crédito sobrante", "tags": ["crédito", "pago de más"], "steps": [{"target": "customer", "text": "Empieza una factura para el cliente que pagó de más. Usa el mismo nombre."}, {"target": "useCredit", "text": "Toca Usarlo en esta factura. Paid descuenta el crédito de esta factura."}], "tip": "Primero registra todo lo que pagó en la factura anterior, aunque sea más que el saldo. La factura nueva muestra Crédito de, con el número de esa factura. Toca Quitar crédito para deshacerlo."}, {"id": "poSite", "group": 1, "screen": "editor", "title": "Agregar lugar de trabajo o número de orden", "path": "Más herramientas → Número de orden y lugar de trabajo → Guardar selección. Cliente → Lugar de trabajo", "keywords": "orden de compra orden de trabajo número po lugar de trabajo edificio propiedad dirección obra referencia", "tags": ["lugar de trabajo", "número de orden"], "steps": [{"target": "jobSite", "text": "Escribe el edificio o la dirección donde hiciste el trabajo, como Riverside. Se sugieren los lugares que ya usaste con este cliente."}, {"target": "poNumber", "text": "Si el cliente te dio un número de orden de compra o de trabajo, escríbelo aquí. Si no, déjalo vacío."}], "tip": "Los dos aparecen en la factura solo cuando los llenas. La búsqueda encuentra facturas por lugar de trabajo o número de orden."}, {"id": "lineTax", "group": 1, "screen": "editor", "title": "Cobrar impuesto solo en algunos renglones", "path": "Más herramientas → Impuestos, envío y anticipo → Guardar selección. Productos y servicios → No cobrar impuesto aquí", "keywords": "impuesto algunos renglones mano de obra no gravable materiales exento sin impuesto impuesto por renglón", "tags": ["impuesto", "mano de obra"], "steps": [{"target": "taxRate", "text": "Escribe tu tasa de impuesto, como 9.5."}, {"target": "lineTax", "text": "Debajo de un renglón que no lleva impuesto, como la mano de obra, toca No cobrar impuesto aquí."}], "tip": "La factura muestra qué renglones no llevan impuesto y sobre qué cantidad se calculó el impuesto."}, {"id": "unitPrice", "group": 1, "screen": "editor", "title": "Usar un precio por pie cuadrado o por galón", "path": "Productos y servicios → Cantidad y Precio por unidad", "keywords": "precio por pie cuadrado tarifa por galón por unidad decimales 0.1909 cuatro decimales centavos", "tags": ["precio", "pie cuadrado"], "steps": [{"target": "quantity", "text": "Escribe cuántos, como 34359 pies cuadrados."}, {"target": "price", "text": "Escribe el precio por uno, con hasta cuatro decimales, como 0.1909."}], "tip": "Paid redondea el total del renglón al centavo."}]);
 })(window.PaidWords.es);
+
+// Words printed on Spanish invoices (20 Dec 2026).
+Object.assign(window.PaidWords.es,{"Job site":"Lugar de trabajo","PO number":"N.º de orden","No tax":"Sin impuesto","Credit from":"Crédito de","Credit used on":"Crédito usado en"});
 
 </script>
 <script>
@@ -9353,7 +9370,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       {style:'currency', currency, minimumFractionDigits:2, maximumFractionDigits:2}));
     cents = BigInt(cents);
     // A credit line can be below zero. Format the amount, then put the minus in front.
-    if (cents < 0n) return '-' + money(-cents, currency);
+    if (cents < 0n) return '\u2212' + money(-cents, currency);
     const fraction = String(cents % 100n).padStart(2,'0');
     return formatters.get(currency).formatToParts(cents / 100n)
       .map(p => p.type === 'fraction' ? fraction : p.value).join('');
@@ -9455,6 +9472,31 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const n = BigInt(whole + frac.padEnd(precision,'0'));
     return minus ? -n : n;
   }
+  // A line price may carry up to four decimals, like 0.1909 per square foot, and a minus
+  // for a credit. Everything a price meant before keeps its meaning: 1,500 is still
+  // fifteen hundred. Only a price that two decimals cannot hold is read with four.
+  function price(value) {
+    const s = String(value ?? '').trim();
+    const two = /^[-\u2212\u2013]?\s*0[.,]\d{3}$/.test(s) ? null : decimal(s, 2, true);
+    return two !== null ? two : decimal(s, 4, true);
+  }
+  // The price in ten-thousandths of the currency.
+  function priceUnits(value) {
+    const s = price(value) || '0', minus = s.startsWith('-');
+    const [whole, frac=''] = (minus ? s.slice(1) : s).split('.');
+    const n = BigInt(whole + frac.padEnd(4,'0'));
+    return minus ? -n : n;
+  }
+  // Show a price with two decimals, or all four when it needs them: $0.1909.
+  function unitMoney(value, currency) {
+    const n = priceUnits(value);
+    if (n % 100n === 0n) return money(n / 100n, currency);
+    if (n < 0n) return '\u2212' + unitMoney(String(price(value)).slice(1), currency);
+    money(0n, currency);
+    const digits = String(n % 10000n).padStart(4, '0').replace(/0+$/, '');
+    return formatters.get(currency).formatToParts(n / 10000n)
+      .map(p => p.type === 'fraction' ? digits.padEnd(2, '0') : p.value).join('');
+  }
   // Round half away from zero, the same way for charges and credits.
   const rounded = (a,b) => a < 0n ? -((-a + b/2n) / b) : (a + b/2n) / b;
   const percent = (amount,rate) => rounded(amount * units(rate,4),1000000n);
@@ -9462,8 +9504,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   const hourQuantity = minutes => String(Math.round(minutes*10000/60)/10000);
   const timeLabel = minutes => [Math.floor(minutes/60)+'h',minutes%60+'m'].join(' ');
   function lineGross(item) {
-    const price=units(item.price,2,true);
-    return item.minutes ? rounded(price*BigInt(item.minutes),60n) : rounded(price*units(item.qty,4),10000n);
+    const each=priceUnits(item.price);
+    return item.minutes ? rounded(each*BigInt(item.minutes),6000n) : rounded(each*units(item.qty,4),1000000n);
   }
   function totals(doc) {
     const gross = doc.items.map(lineGross);
@@ -9478,12 +9520,25 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const reduction = doc.discountType === '%' ? percent(subtotal,doc.discount) : units(doc.discount);
     const discount = subtotal <= 0n ? 0n : reduction > subtotal ? subtotal : reduction;
     const base = subtotal - discount, shipping = units(doc.shipping);
-    const taxes = doc.taxes.map(t => percent(base,t.rate));
+    // Lines can be left out of tax. With every line taxed, tax is on the whole bill as always.
+    // Otherwise the taxed lines carry their share of the bill discount.
+    const taxed = doc.items.map(item => item.taxable !== false);
+    let taxBase = base;
+    if (taxed.some(t => !t)) {
+      const part = lines.reduce((n, v, i) => taxed[i] ? n + v : n, 0n);
+      const share = subtotal > 0n && part > 0n ? rounded(discount * part, subtotal) : 0n;
+      taxBase = part - share;
+      if (taxBase < 0n) taxBase = 0n;
+      if (taxBase > base) taxBase = base > 0n ? base : 0n;
+    }
+    const taxes = doc.taxes.map(t => percent(taxBase,t.rate));
     const fee = units(doc.appliedFee);
     const total = base + shipping + fee + taxes.reduce((a,b) => a+b, 0n);
     const deposit = units(doc.deposit);
-    const paid = (doc.payments||[]).reduce((n,p)=>n+units(p.amount),deposit);
-    return {lines,lineDiscounts,subtotal,discount,shipping,taxes,total,deposit,paid,fee,
+    // Credit carried over from an overpaid invoice counts as paid, but it is not new money.
+    const credited = doc.creditFrom ? units(doc.creditAmount) : 0n;
+    const paid = (doc.payments||[]).reduce((n,p)=>n+units(p.amount),deposit+credited);
+    return {lines,lineDiscounts,subtotal,discount,shipping,taxes,taxBase,taxed:taxed.some(t=>!t),credited,total,deposit,paid,fee,
       due:total>paid?total-paid:0n,credit:paid>total?paid-total:0n};
   }
   function today(date = new Date()) {
@@ -9522,14 +9577,14 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   function fresh(state,type='Invoice') {
     const date = today(), term = type === 'Estimate' ? '30' : state.defaults.term;
     return {...structuredClone(state.defaults),type,number:number(state,type).id,date,term,due:later(date,term),
-      paidDate:'',method:'',reference:'',receipt:'',invoice:'',sent:false,customer:{name:'',company:'',address:'',email:''},
+      paidDate:'',method:'',reference:'',receipt:'',invoice:'',sent:false,customer:{name:'',company:'',address:'',email:''},jobSite:'',poNumber:'',creditFrom:'',creditAmount:'',
       items:[item()],payments:[],attachments:[],void:false,partial:false,repeat:'',nextRepeat:'',repeatReady:false,appliedFee:'',discount:'',discountType:'%',shipping:'',deposit:''};
   }
   function item() {
-    return {description:'',price:'',qty:'1',minutes:0,medium:'',size:'',edition:'',picture:'',discount:'',discountType:'%'};
+    return {description:'',price:'',qty:'1',minutes:0,medium:'',size:'',edition:'',picture:'',discount:'',discountType:'%',taxable:true};
   }
   function initial() {
-    return {version:3,tools:{hours:false,discounts:false,charges:false,repeat:false,notes:false,attachments:false,costs:false,approval:false,statement:false,books:false,spending:false,trips:false},
+    return {version:3,tools:{hours:false,discounts:false,charges:false,repeat:false,notes:false,attachments:false,costs:false,approval:false,statement:false,books:false,spending:false,trips:false,poSite:false},
       approvals:[],costs:[],spending:[],trips:[],mileRate:'',corrections:[],guideStep:-1,quickbooksItem:'Services',deleted:[],created:0,changed:false,lastBackup:'',since:today(),configured:false,language:'en',guided:false,docs:[],active:'',next:{Invoice:1001,Estimate:1001,Receipt:1001},prefix:{Invoice:'INV-',Estimate:'EST-',Receipt:'REC-'},
       defaults:{business:{name:'',address:'',email:'',phone:'',website:'',tax:'',logo:'',art:false,accent:accents.Black},
         pay:{cashapp:'',zelle:'',venmo:'',paypal:'',bank:'',check:'',cash:false,qr:''},
@@ -9706,6 +9761,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     if (receipt) meta.push(['Paid on', doc.paidDate ? date(doc.paidDate) : ''], ['Paid by', [...new Set([...payments.map(p=>p.method),doc.method])].filter(Boolean).map(tr).join(' + ')]);
     else if (!doc.void) meta.push([estimate ? 'Valid until' : 'Due', doc.due ? date(doc.due) : (estimate ? '' : tr('On receipt'))]);
     if (doc.reference) meta.push([receipt ? 'Invoice' : 'Reference', doc.reference]);
+    if (clean(doc.poNumber)) meta.push(['PO number', clean(doc.poNumber)]);
     let rowY = y;
     for (const [label, value] of meta) {
       text(tr(label), R - 203, rowY, 11, 500, muted, 'left', 80);
@@ -9725,6 +9781,18 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         y += size + 4;
       }
     });
+    // The building or address the work was for, under the customer.
+    if (clean(doc.jobSite)) {
+      y += 8;
+      reserve(17);
+      text(tr('Job site'), L, y, 11, 600, muted);
+      y += 17;
+      for (const line of wrap(doc.jobSite, width - 222, 11)) {
+        reserve(15);
+        text(line, L, y, 11, 400, grey);
+        y += 15;
+      }
+    }
     if (sheet === recipientSheet) y = Math.max(y, rowY);
     y += 25;
 
@@ -9751,6 +9819,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         const detail = [item.medium, item.size, item.edition].filter(Boolean).join(' · ');
         if (detail) lines.push(...wrap(detail, limit, 10.5 * k).map(s => ({s, detail: true})));
       }
+      if (sums.taxed && item.taxable === false && sums.taxes.some(Boolean))
+        lines.push(...wrap(tr('No tax'), limit, 10.5 * k).map(s => ({s, detail: true})));
       const reduction = sums.lineDiscounts?.[i];
       if (reduction) {
         const rate = item.discountType === '%' ? ' (' + item.discount + '%)' : '';
@@ -9774,7 +9844,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
           text(item.minutes?timeLabel(item.minutes):item.qty, qtyX, top + 1, 11.5 * k, 400, ink, 'right', 45);
           text(amount(sums.lines[i]), R, top + 1, 11.5 * k, 600, ink, 'right', 92);
           // An hours line says its price is per hour, so the customer sees the rate basis.
-          text(amount(units(item.price,2,true)) + (item.minutes ? (doc.lang === 'es' ? '/h' : '/hr') : ''), unitX, top + 1, 11.5 * k, 400, ink, 'right', 84);
+          text(unitMoney(item.price, doc.currency) + (item.minutes ? (doc.lang === 'es' ? '/h' : '/hr') : ''), unitX, top + 1, 11.5 * k, 400, ink, 'right', 84);
           holding = false;
         }
         for (let j = 0; j < count; j++) {
@@ -9797,17 +9867,22 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       if (clean(t.rate) && (Number(String(t.rate).replace(',', '.')) || sums.taxes[i])) {
         const label = clean(t.label) || 'Tax';
         const tax = label === 'Sales tax' || label === 'Tax' ? tr(label) : label;
-        amounts.push([tax + ' (' + t.rate + '%)', amount(sums.taxes[i])]);
+        // When some lines are not taxed, say what the tax was worked out on.
+        amounts.push([tax + ' (' + t.rate + '%' + (sums.taxed ? ' ' + tr('of') + ' ' + amount(sums.taxBase) : '') + ')', amount(sums.taxes[i])]);
       }
     });
     // Tax is worked out before shipping, so shipping comes after the tax lines, as on screen.
     if (sums.shipping) amounts.push([tr('Shipping'), amount(sums.shipping)]);
     if (sums.fee) amounts.push([tr('Late fee'), amount(sums.fee)]);
-    const received = doc.void ? 0n : receipt ? sums.total : (sums.paid || sums.deposit);
+    const received = doc.void ? 0n : receipt ? (sums.credit ? sums.paid : sums.total) : (sums.paid || sums.deposit);
     if (!partReceipt && (received || receipt || doc.void)) amounts.push([tr('Total'), amount(sums.total)]);
-    if (received && !partReceipt) {
+    // A credit from an earlier invoice gets its own line, so the customer sees where it came from.
+    const credit = !partReceipt && !doc.void && sums.credited;
+    if (credit) amounts.push([tr('Credit from') + ' ' + doc.creditFrom, '−' + amount(sums.credited)]);
+    const cash = received - (credit ? sums.credited : 0n);
+    if (cash && !partReceipt) {
       const key = receipt ? 'Payment received' : payments.length ? 'Paid so far' : 'Deposit paid';
-      amounts.push([tr(key), '−' + amount(received)]);
+      amounts.push([tr(key), '−' + amount(cash)]);
     }
     if (sums.credit && !doc.void) amounts.push([tr('Amount due'), amount(0n)]);
     const finalLabel = doc.void ? 'Void' : partReceipt ? 'Payment received' : sums.credit ? 'Credit' : receipt ? 'Balance due' :
@@ -9935,6 +10010,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     if (payments.length && !doc.partial) {
       const entries = payments.map(p => [date(p.date), tr(p.method), p.receipt, units(p.amount)]);
       if (sums.deposit) entries.unshift([date(doc.date), tr('Deposit paid'), '', sums.deposit]);
+      if (sums.credited) entries.unshift(['', tr('Credit from') + ' ' + doc.creditFrom, '', sums.credited]);
       y += 20;
       for (const [i, entry] of entries.entries()) {
         if (!i || y + 18 > bottom) {
@@ -10225,12 +10301,15 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     }
     let charged = 0n, paid = 0n, due = 0n, credits = 0n;
     const seen = new Set();
+    // Credit moved to a later invoice counts there, not on the invoice it came from.
+    const moved = bill => rows.filter(r => r.type==='Invoice' && r.creditFrom===bill.number);
     for (const bill of rows) {
       if (seen.has(bill.number)) continue;
       seen.add(bill.number);
       const sale = bill.type==='Receipt', s = totals(bill);
-      const received = sale ? s.total : s.paid;
-      const debt = sale ? 0n : s.due, credit = sale ? 0n : s.credit;
+      const gone = sale ? [] : moved(bill), used = gone.reduce((n,r) => n + units(r.creditAmount), 0n);
+      const received = sale ? s.total : s.paid - used;
+      const debt = sale ? 0n : s.due, credit = sale || s.credit < used ? 0n : s.credit - used;
       charged += s.total;
       paid += received;
       due += debt;
@@ -10244,7 +10323,9 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       else {
         // A deposit has no separate payment date. Never substitute the issue date.
         if (s.deposit) payment('','Deposit paid',s.deposit);
+        if (s.credited) payment('',tr('Credit from')+' '+bill.creditFrom,s.credited);
         for (const p of bill.payments || []) payment(p.date,p.method,units(p.amount));
+        for (const r of gone) payment('',tr('Credit used on')+' '+r.number,-units(r.creditAmount));
       }
       const need = 36 + (credit?15:0) + Math.min(6,detail.length)*15;
       if (seen.size===1 || paper.y + need > bottom) {
@@ -10341,7 +10422,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     return paper.done();
   }
 
-  window.PaidEngine = {statementPDF,approvalPDF,render,currencies,accents,types,methods,decimal,money,units,totals,lineGross,hourQuantity,timeLabel,payLink,today,later,dateLabel,esDate,status,number,fresh,item,initial};
+  window.PaidEngine = {statementPDF,approvalPDF,render,currencies,accents,types,methods,decimal,price,priceUnits,unitMoney,money,units,totals,lineGross,hourQuantity,timeLabel,payLink,today,later,dateLabel,esDate,status,number,fresh,item,initial};
 })();
 
 </script>
@@ -10383,6 +10464,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         add(d.paidDate||d.date,E.totals(d).total,d.method,d.number);
       }else if(d.type==='Invoice'){
         add(d.date,E.units(d.deposit),'Deposit');
+        // A credit carried over from another invoice is not a payment line, so it is never counted twice.
         for(const p of d.payments||[]) add(p.date,E.units(p.amount),p.method,p.receipt);
       }
     }
@@ -10391,7 +10473,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
 
   function accountant(docs,year){
     const header=['Number','Date','Customer','Subtotal','Tax','Total','Paid','Method','Status',
-      'Type','Currency','Reference','Discount','Shipping','Late fee','Balance','Document amount'];
+      'Type','Currency','Reference','Discount','Shipping','Late fee','Balance','Document amount','Job site','PO number'];
     const rows=[];
     for(const d of docs){
       if(d.type==='Estimate') continue;
@@ -10405,14 +10487,14 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       const value=n=>sale?cents(n):'';
       rows.push([d.number,usDate(date),customerName(d),value(t.subtotal),value(total(t.taxes)),value(t.total),
         direct&&sale?cents(t.total):'',d.method,status,d.type,d.currency,d.reference,
-        value(t.discount),value(t.shipping),value(t.fee||0n),value(status==='Paid'?0n:t.due),cents(t.total)]);
+        value(t.discount),value(t.shipping),value(t.fee||0n),value(status==='Paid'?0n:t.due),cents(t.total),d.jobSite||'',d.poNumber||'']);
     }
     // Payments can fall in a different year from the invoice. A direct cash
     // sale already carries its amount in the Paid column on the receipt row.
     for(const p of income(docs)){
       if(!inYear(p.date,year) || p.number===p.receipt) continue;
       rows.push([p.number,usDate(p.date),customerName(p),'','','',cents(p.amount),p.method,'Paid',
-        'Payment',p.currency,p.receipt,'','','','','']);
+        'Payment',p.currency,p.receipt,'','','','','','','']);
     }
     if(!rows.length) return [];
     return [{name:'Paid for my accountant '+year+'.csv',text:'\uFEFF'+csv(header,rows)}];
@@ -10441,26 +10523,29 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const rate=(amount*1000000000n+qty/2n)/qty;
     return (rate/10000000n)+'.'+String(rate%10000000n).padStart(7,'0').replace(/(\d{2,}?)0+$/,'$1');
   }
+  // Prices show at least two decimals, as before: 340.00, 0.1909.
+  const twoPlaces = v => { const [w,f='']=v.split('.'); return w+'.'+f.padEnd(2,'0'); };
   function invoiceRows(d,product){
     const t=E.totals(d), net=discounted(t.lines,t.discount);
     const fields=[d.number,customerName(d),usDate(d.date),usDate(d.due)];
     const row=(text,qty,rate,amount)=>[...fields,product,text,qty,rate,cents(amount),'N',''];
     const rows=net.map((amount,i)=>{
       const item=d.items[i], qty=E.units(item.qty,4);
-      const list=E.units(item.price,2,true);
+      // The price in ten-thousandths, so 0.1909 per square foot keeps its four decimals.
+      const list=E.priceUnits(item.price), rateText=twoPlaces(E.price(item.price)||'0');
       // For timed work, preserve the agreed hourly rate. Don't turn a
       // rounded quantity back into a different price for the customer.
       if(item.minutes && amount===E.lineGross(item)){
         const scale=100000000n;
         const hours=(BigInt(item.minutes)*scale+30n)/60n;
-        if(round(list*hours,scale)===amount){
+        if(round(list*hours,scale*100n)===amount){
           const value=(hours/scale)+'.'+String(hours%scale).padStart(8,'0');
-          return row(item.description,value.replace(/\.?0+$/,''),cents(list),amount);
+          return row(item.description,value.replace(/\.?0+$/,''),rateText,amount);
         }
         // Retain the exact charge and state the rate if decimal hours cannot express it.
-        return row(item.description+' ('+E.timeLabel(item.minutes)+' @ '+cents(list)+'/hr)','1',cents(amount),amount);
+        return row(item.description+' ('+E.timeLabel(item.minutes)+' @ '+rateText+'/hr)','1',cents(amount),amount);
       }
-      const rate=round(list*qty,10000n)===amount ? cents(list) : qty?rateFor(amount,qty):'0.00';
+      const rate=round(list*qty,1000000n)===amount ? rateText : qty?rateFor(amount,qty):'0.00';
       return row(item.description,E.decimal(item.qty,4),rate,amount);
     });
     const extra=(label,amount)=>{ if(amount) rows.push(row(label,'1',cents(amount),amount)); };
@@ -10531,7 +10616,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   const optional={
     hours:['hours'],charges:['discounts','charges'],repeat:['repeat'],attach:['attachments'],sign:['notes'],
     costs:['costs'],approval:['approval'],quickbooks:['books'],accountant:['books'],
-    moneyOut:['spending'],miles:['trips'],made:['spending']
+    moneyOut:['spending'],miles:['trips'],made:['spending'],poSite:['poSite'],lineTax:['charges']
   };
   const selector = {
     here:'[data-ph-now]',tools:action('tools'),switchBusiness:action('businesses'),addBusiness:action('addBusiness'),
@@ -10568,7 +10653,9 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     income:action('money'),incomeTotals:'#pa-money',
     outTab:action('mtab:Out'),milesTab:action('mileage'),miles:action('mileage'),period:'[data-period]',
     outWhat:'#pa-out-what',outAmount:'#pa-out-amount',outCat:'#pa-out-cat',outPhoto:action('outPhoto'),outAdd:action('outAdd'),
-    tripFrom:'#pa-trip-from',tripTo:'#pa-trip-to',tripMiles:'#pa-trip-miles',tripWhy:'#pa-trip-why',tripRound:'#pa-trip-round',tripAdd:action('tripAdd')
+    tripFrom:'#pa-trip-from',tripTo:'#pa-trip-to',tripMiles:'#pa-trip-miles',tripWhy:'#pa-trip-why',tripRound:'#pa-trip-round',tripAdd:action('tripAdd'),
+    creditLink:'[data-act^="credit:"]',useCredit:'[data-act^="useCredit:"]',lineTax:'[data-act^="tax:"]',
+    jobSite:field('jobSite'),poNumber:field('poNumber')
   };
   const keyFor = el => {
     const jobField={'pa-cost-what':'costWhat','pa-cost-amount':'costAmount','pa-approval-what':'approvalWhat','pa-approval-amount':'approvalAmount','pa-signer':'signer'}[el.id];
@@ -11307,7 +11394,19 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         sub:'Paid adds up your miles and what they are worth at the IRS rate.',tour:'miles'}]},
     // (22 Dec 2026) The words on every PDF page are now real text too (paid.js, hiddenText). The PDFs look the same.
     {id:'2026-12-22',kicker:'New in Paid · December 2026',title:'Your PDFs can be searched now.',
-      lead:'The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.'}];
+      lead:'The words in your invoices, estimates and receipts can be found and copied. Look for a customer’s name or an amount inside a PDF, or copy it out. They look exactly the same as before.'},
+    // (23 Dec 2026) Credits carried over, job site and PO number, tax on some lines, prices with four decimals.
+    {id:'2026-12-23',kicker:'New in Paid · December 2026',title:'Credits, job sites and tax on some lines.',
+      lead:'Four things small businesses asked for. Free, as always, and they stay on your device.',
+      items:[
+        {title:'Prices like $0.1909',text:'Price each now takes up to four decimals, for prices per square foot or per gallon.',
+          sub:'Paid rounds the line total to the cent.',tour:'unitPrice'},
+        {title:'Credits',text:'Take money off a bill, like a vacancy credit. Tap Make it a credit under a line.',
+          sub:'If a customer paid too much, record all of it. Paid offers the rest on their next invoice.',tour:'credit'},
+        {title:'Job site and PO number',text:'Show which building you worked at and the customer’s PO or work order number.',
+          sub:'They only appear on the invoice when you fill them in.',tour:'poSite'},
+        {title:'Tax on some lines only',text:'Leave a line out of sales tax, such as labor. Tap Don’t tax this line.',
+          sub:'The invoice shows what the tax was worked out on.',tour:'lineTax'}]}];
   const latestNews=newsList[newsList.length-1].id;
   let newsShown=false;
   function nextNews(){let seen='';try{seen=localStorage.getItem('paid-news')||'';}catch{return null;}return newsList.find(n=>n.id>seen)||null;}
@@ -11381,7 +11480,9 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   // Large text is the original layout. It is not written down, so copies of Paid from before
   // the text size choice can still open these records and backups.
   // Money out and Miles are only written down once used, for the same reason.
-  const unused=(k,v)=>(k==='spending'||k==='trips')&&(v===false||Array.isArray(v)&&!v.length)||k==='mileRate'&&v==='';
+  const unused=(k,v)=>(k==='spending'||k==='trips')&&(v===false||Array.isArray(v)&&!v.length)||k==='mileRate'&&v===''||
+    // Job site, PO number, carried credit and tax-free lines too (20 Dec 2026).
+    k==='poSite'&&v===false||['jobSite','poNumber','creditFrom','creditAmount'].includes(k)&&v===''||k==='taxable'&&v===true;
   const leanKey=(k,v)=>k==='textSize'&&v==='Large'||unused(k,v)?undefined:v;
   function lean(copy){
     for(const b of copy.version===4?copy.businesses:[copy]){
@@ -11389,6 +11490,11 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       for(const k of ['spending','trips','mileRate']){
         if(unused(k,b[k]))delete b[k];
         if(b.tools&&unused(k,b.tools[k]))delete b.tools[k];
+      }
+      if(b.tools&&unused('poSite',b.tools.poSite))delete b.tools.poSite;
+      for(const d of b.docs){
+        for(const k of ['jobSite','poNumber','creditFrom','creditAmount'])if(unused(k,d[k]))delete d[k];
+        for(const row of d.items||[])if(row.taxable===true)delete row.taxable;
       }
     }
     return copy;
@@ -11683,6 +11789,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   const toolNames=[
     ['hours','Hours and minutes'],['discounts','Discounts'],['charges','Tax, shipping and deposit'],
     ['repeat','Repeat invoice'],['notes','Notes and signature'],['attachments','Attachments for customers'],
+    ['poSite','PO number and job site'],
     ['costs','Private job costs'],['approval','Extra work and customer approval'],
     ['statement','Statement and customer PDFs'],['books','QuickBooks and my accountant'],
     ['spending','Money out'],['trips','Mileage book']
@@ -11711,7 +11818,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     attachments:'Add photos or PDFs for the customer.',costs:'See what you made on a job. Customers never see it.',
     approval:'Get a signature for extra work before you do it.',statement:'One page with everything a customer owes.',
     books:'Files for QuickBooks and your accountant.',spending:'Track what you spend, with receipt photos.',
-    trips:'Log the miles you drive for work.'};
+    trips:'Log the miles you drive for work.',poSite:'For customers who ask for their PO or work order number, or which building you worked at.'};
   function welcome(at=0,again=false){
     if(!again&&!setting())prior=null;
     screen='welcome';wstep=at;wback=again;wtools={...state.tools};
@@ -11792,7 +11899,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   }
   function chooseTools(){
     dialog('More tools',`<p class="pa-small" data-guide="tools">Choose what you use. Turn it off anytime. Saved work stays visible.</p>
-      <div class="pa-options">${toolNames.map(([k,label],i)=>`${[0,6,8].includes(i)?`<h4>${i===0?'On the invoice':i===6?'On the job':'Your records'}</h4>`:''}
+      <div class="pa-options">${toolNames.map(([k,label],i)=>`${[0,7,9].includes(i)?`<h4>${i===0?'On the invoice':i===7?'On the job':'Your records'}</h4>`:''}
         <label class="pa-check"><span>${esc(label)}</span><input type="checkbox" role="switch" data-tool="${k}" ${state.tools[k]?'checked':''}></label>`).join('')}</div>`,
       'Save choices',()=>{
         const next={...state.tools};
@@ -11974,6 +12081,12 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       if(book.tools&&typeof book.tools==='object'&&!Object.hasOwn(book.tools,k))book.tools[k]=false;
     }
     if(!Object.hasOwn(book,'mileRate'))book.mileRate='';
+    if(book.tools&&typeof book.tools==='object'&&!Object.hasOwn(book.tools,'poSite'))book.tools.poSite=false;
+    for(const d of Array.isArray(book.docs)?book.docs:[]){
+      if(!d||typeof d!=='object')continue;
+      for(const k of ['jobSite','poNumber','creditFrom','creditAmount'])if(!Object.hasOwn(d,k))d[k]='';
+      for(const row of Array.isArray(d.items)?d.items:[])if(row&&typeof row==='object'&&!Object.hasOwn(row,'taxable'))row.taxable=true;
+    }
     blank.spending=[{date:'',description:'',category:'',amount:'',currency:'',photo:''}];
     blank.trips=[{date:'',from:'',to:'',purpose:'',miles:'',round:false}];
     blank.approvals=[{id:'',source:'',description:'',amount:'',before:'',after:'',signer:'',signature:'',date:'',billed:'',
@@ -12019,6 +12132,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       }
       check([d.date,d.due,d.paidDate,d.nextRepeat].every(v=>!v||calendarDate(v)));
       check(!d.method||E.methods.includes(d.method));
+      check(d.creditFrom?E.units(d.creditAmount)>0n&&E.decimal(d.creditAmount)!==null:d.creditAmount==='');
       for(const p of d.payments){
         check(calendarDate(p.date)&&E.methods.includes(p.method)&&E.units(p.amount)>0n);
         if(p.receipt)check(records.get(p.receipt)?.type==='Receipt');
@@ -12053,6 +12167,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     check(!book.mileRate||E.decimal(book.mileRate,3)!==null&&E.units(book.mileRate,3)>0n);
     if(!records.has(book.active))book.active='';
     for(const d of book.docs) if(d.type==='Receipt'&&d.reference) check(ids.has(d.reference));
+    for(const d of book.docs) if(d.creditFrom) check(ids.has(d.creditFrom));
     for(const d of book.docs){
       if(d.receipt)check(records.get(d.receipt)?.type==='Receipt' && records.get(d.receipt).reference===d.number);
       if(d.invoice)check(records.get(d.invoice)?.type==='Invoice');
@@ -12245,7 +12360,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const base=E.fresh(state,d.type);
     const days=Math.max(0,(Date.parse(d.due)-Date.parse(d.date))/86400000)||0;
     return {...clone(d),number:base.number,date,due:E.later(date,days),void:false,reference:'',receipt:'',invoice:'',
-      sent:false,paidDate:'',method:'',deposit:'',payments:[],partial:false,appliedFee:'',repeat:'',nextRepeat:'',repeatReady:false};
+      sent:false,paidDate:'',method:'',deposit:'',payments:[],partial:false,appliedFee:'',repeat:'',nextRepeat:'',repeatReady:false,creditFrom:'',creditAmount:''};
   }
   function scheduled(){
     for(const source of state.docs.slice()){
@@ -12342,7 +12457,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       if(d===doc || (items && d.currency!==doc.currency)) continue;
       for(const entry of items? d.items : [d.customer]){
         const key = items ? entry.description.trim() : (entry.name.trim() || entry.company.trim());
-        const label = items ? key+' · '+amount(E.units(entry.price,2,true)) : key+(entry.company && entry.name?' · '+entry.company:'')+(entry.email?' · '+entry.email:'');
+        const label = items ? key+' · '+E.unitMoney(entry.price,doc.currency) : key+(entry.company && entry.name?' · '+entry.company:'')+(entry.email?' · '+entry.email:'');
         if (key && !unique.has(label)) unique.set(label,entry);
       }
     }
@@ -12359,7 +12474,32 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       ${field('customer.name','Customer name','','Who is this for?')}
       ${field('customer.email','Customer email','email','Optional',254)}
       ${details('customer','Company and address',field('customer.company','Company, optional')+field('customer.address','Address','text','',360))}
+      ${enabled('poSite')||doc.jobSite||doc.poNumber?siteFields():''}
       </div></fieldset>`;
+  }
+  // Two optional boxes, side by side. Job sites used before for this customer are suggested.
+  // Money a customer overpaid on one invoice can go toward the next one.
+  const sameCustomer=(a,b)=>!!name(a)&&name(a).toLowerCase()===name(b).toLowerCase();
+  // The receipt of an invoice repeats its credit, so only invoices count here.
+  const creditUsers=src=>state.docs.filter(d=>d.type==='Invoice'&&!d.void&&d.creditFrom===src.number);
+  const creditUsed=src=>creditUsers(src).reduce((n,d)=>n+E.units(d.creditAmount),0n);
+  const creditLeft=src=>E.totals(src).credit-creditUsed(src);
+  // Money already moved to another invoice must not disappear from under it.
+  const creditInUse=src=>tell(tr('Its credit is used on {number}. Open that invoice and tap Remove credit first.').replace('{number}',creditUsers(src)[0].number),'pa-bad');
+  function creditOffer(){
+    if(doc.type!=='Invoice'||locked()||!state.docs.includes(doc))return '';
+    if(doc.creditFrom)return `<div class="pa-credit-note">${small(tr('Credit from')+' '+doc.creditFrom+' · '+amount(E.units(doc.creditAmount)))}${button('uncredit','Remove credit','pa-link')}</div>`;
+    const src=state.docs.find(d=>d!==doc&&d.type==='Invoice'&&!d.void&&d.currency===doc.currency&&sameCustomer(d,doc)&&creditLeft(d)>0n);
+    if(!src)return '';
+    const text=tr('{name} has {amount} credit from {number}.').replace('{name}',name(src)).replace('{amount}',amount(creditLeft(src))).replace('{number}',src.number.replace(/-/g,'\u2011'));
+    return `<div class="pa-credit-note"><p class="pa-small" data-raw>${esc(text)}</p>${button('useCredit:'+src.number,'Use it on this invoice','pa-link')}</div>`;
+  }
+  function siteFields(){
+    const who=name(doc).toLowerCase();
+    const sites=[...new Set(state.docs.filter(d=>d!==doc&&who&&name(d).toLowerCase()===who).map(d=>d.jobSite.trim()).filter(Boolean))];
+    return pair(field('jobSite','Job site','','Building or address',160).replace('data-field="jobSite"','data-field="jobSite" list="pa-sites" autocomplete="off"'),
+      field('poNumber','PO or work order number','','Optional',40))+
+      `<datalist id="pa-sites">${sites.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`;
   }
 
   function paperLanguage(){
@@ -12417,6 +12557,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     $('#pa-hours').oninput=$('#pa-minutes').oninput=()=>calculate(false);
     calculate(false);
   }
+  // Leaving a line out of tax is offered only when there is a tax and more than one line.
+  const taxChoice=row=>row.taxable===false||doc.items.length>1&&doc.taxes.some(t=>E.units(t.rate,4)>0n);
   function items(){
     const charges=doc.taxes.some(t=>t.rate)||!!(doc.shipping||doc.deposit);
     return `<fieldset id="pa-items"><legend>Items</legend><div class="pa-fields">${doc.business.art||!enabled('hours')?'':small('One line per part or rate. Put the unit in Description, like Pipe (ft) or Labor (hours).')}${pick(true)}
@@ -12429,12 +12571,14 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
           <p class="pa-warning" data-price-error="${i}" role="alert" hidden></p>
           <div class="pa-line-tools">
           ${(enabled('hours')&&!doc.business.art)||v.minutes?button('time:'+i,'Hours and minutes','pa-link'):''}
-          ${button('credit:'+i,E.units(v.price,2,true)<0n?'Make it a charge':'Make it a credit','pa-link')}
           ${enabled('discounts')||v.discount?details('cut-'+i,'Item discount',pair(field(key+'discount','Item discount','decimal','0'),field(key+'discountType','Discount by',[['%','Percent'],['amount','Amount']])),!!v.discount):''}</div>
           ${doc.business.art?photo(key+'picture','picture')+field(key+'medium','Medium')+pair(field(key+'size','Size'),field(key+'edition','Edition')):''}
-          ${doc.items.length>1?button('drop:'+i,'Remove item','pa-link'):''}</div>`;
+          <div class="pa-line-more">${button('credit:'+i,E.priceUnits(v.price)<0n?'Make it a charge':'Make it a credit','pa-link')}
+          ${button('tax:'+i,v.taxable===false?'Tax this line':'Don’t tax this line','pa-link').replace('<button','<button'+(taxChoice(v)?'':' hidden'))}
+          ${doc.items.length>1?button('drop:'+i,'Remove item','pa-link'):''}</div></div>`;
       }).join('')}
       ${button('add','Add another item')}
+      <div id="pa-credit">${creditOffer()}</div>
       ${enabled('discounts')||doc.discount?pair(field('discount','Discount','decimal','0'),field('discountType','Discount by',[['%','Percent'],['amount','Amount']])):''}
       ${enabled('charges')||charges?details('extras','Tax, shipping and deposit',
         doc.taxes.map((v,i)=>pair(field('taxes.'+i+'.label','Tax name','','Tax '+(i+1),40),field('taxes.'+i+'.rate','Rate (%)','decimal','0'))).join('')+
@@ -12796,7 +12940,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const q=query.trim().toLowerCase();
     const bills=state.docs.map((d,i)=>({d,i})).filter(({d})=>
       issued(d) &&
-      [d.number,d.receipt,d.customer.name,d.customer.company].some(value=>value.toLowerCase().includes(q)))
+      [d.number,d.receipt,d.customer.name,d.customer.company,d.jobSite||'',d.poNumber||''].some(value=>value.toLowerCase().includes(q)))
       .map(({d,i})=>({d,i,status:E.status(d),t:E.totals(d)}));
     const unpaid=bills.filter(b=>b.status!=='Paid'&&b.t.due>0n), late=unpaid.filter(b=>b.status==='Overdue');
     const settled=bills.filter(b=>b.status==='Paid');
@@ -13010,7 +13154,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     if(inMiles())return milesBook();
     const q=query.trim().toLowerCase();
     const rows=state.docs.slice().reverse().filter(d=>(!historyKey||personKey(d.customer)===historyKey)&&
-      [d.number,d.customer.name,d.customer.company].some(v=>v.toLowerCase().includes(q)));
+      [d.number,d.customer.name,d.customer.company,d.jobSite||'',d.poNumber||''].some(v=>v.toLowerCase().includes(q)));
     const owed=rows.filter(d=>d.type==='Invoice'&&['Sent','Overdue'].includes(E.status(d)));
     const income=window.PaidExports.income(rows), now=E.today(), prev=new Date(now+'T12:00:00');
     prev.setDate(1);prev.setMonth(prev.getMonth()-1);
@@ -13236,7 +13380,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         if(unclearQuantity(v.qty,d))yield [p+'qty','Check the quantity. Enter 1000 for a thousand or 1.25 for one and a quarter.'];
       }
       if(!v.price.trim()) yield [p+'price','Enter a price. For free work, enter 0.'];
-      else if(E.decimal(v.price,2,true)===null) yield [p+'price','Use numbers for the price, like 340 or 340.50. For a credit, -50.'];
+      else if(E.price(v.price)===null) yield [p+'price','Use numbers for the price, like 340 or 340.50. For a credit, -50.'];
     }
     for(const [i,v] of d.items.entries()){
       const gross=E.lineGross(v);
@@ -13249,6 +13393,12 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const sub=E.totals(d).subtotal;
     if(d.discountType==='%'?E.units(d.discount,4)>1000000n:E.units(d.discount)>(sub>0n?sub:0n))
       yield ['discount','The discount cannot exceed the item total.'];
+    if(d.creditFrom&&E.units(d.creditAmount)>E.totals({...d,creditFrom:''}).due)
+      yield ['creditFrom','The credit is more than this bill now. Remove the credit, then use it again.'];
+    else if(d.creditFrom&&d.type==='Invoice'&&!d.receipt&&!d.void){
+      const src=find(d.creditFrom);
+      if(!src||src.void||creditLeft(src)<0n)yield ['creditFrom','The credit on the earlier invoice changed. Remove the credit, then use it again.'];
+    }
     // Credits can lower the bill, but never below zero.
     if(E.totals(d).total<0n){
       const last=d.items.reduce((n,v,i)=>E.lineGross(v)<0n?i:n,0);
@@ -13333,7 +13483,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     d.notes=tr('Thank you for your business.',d.lang);
     return d;
   }
-  const ambiguous=value=>/^\d{1,3}[.,]\d{3}$/.test(value.trim().replace(/^[-\u2212\u2013]\s*/,''));
+  // 0.125 can only be a price with three decimals, never a thousands group.
+  const ambiguous=value=>/^[1-9]\d{0,2}[.,]\d{3}$/.test(value.trim().replace(/^[-\u2212\u2013]\s*/,''));
   // A single separator followed by three digits can mean either a price
   // with too many decimals or a grouped amount. Leave existing records intact.
   const commaCurrency=d=>E.money(150n,d.currency).includes('1,50');
@@ -13344,31 +13495,36 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const summary=$('#pa-cost-summary');if(summary)summary.innerHTML=costSummary();
     const t=E.totals(doc);
     root.querySelectorAll('[data-line]').forEach(el=>{
-      const i=el.dataset.line, invalid=E.decimal(doc.items[i].price,2,true)===null;
+      const i=el.dataset.line, invalid=E.price(doc.items[i].price)===null;
       const row=doc.items[i],badQty=row.qty.trim()&&!E.units(row.qty,4);
       const note=$('[data-price-error="'+i+'"]');
       const timeLike=!doc.business.art && /^\d+[.,](15|30|45)$/.test(row.qty.trim());
       const checkPrice=ambiguous(row.price),checkQty=ambiguous(row.qty);
-      note.hidden=!invalid&&!badQty&&!timeLike&&!checkPrice&&!checkQty&&!row.minutes;
+      const untaxed=row.taxable===false&&t.taxes.some(Boolean);
+      note.hidden=!invalid&&!badQty&&!timeLike&&!checkPrice&&!checkQty&&!row.minutes&&!untaxed;
       note.className=invalid||badQty||unclearPrice(row.price,doc)||unclearQuantity(row.qty,doc)?'pa-warning':'pa-small';
       note.textContent=badQty?tr(doc.business.art||!enabled('hours')?'Check quantity':'Use a quantity above zero. For time, tap Hours and minutes.'):
         invalid?tr('Use numbers for the price, like 340 or 340.50. For a credit, -50.'):
-        checkPrice?tr('Check price')+' · '+amount(E.units(row.price,2,true))+'. '+tr('Use 1000 for a thousand or 1.00 for one.'):
+        checkPrice?tr('Check price')+' · '+E.unitMoney(row.price,doc.currency)+'. '+tr('Use 1000 for a thousand or 1.00 for one.'):
         checkQty?tr('Check quantity')+' · '+String(Number(E.decimal(row.qty,4)))+'. '+tr('Enter 1000 for a thousand.'):
-        row.minutes?E.timeLabel(row.minutes)+' · '+amount(E.units(row.price,2,true))+' '+tr('per hour'):
-        timeLike?tr(enabled('hours')?'Billing for time? Use Hours and minutes to enter part of an hour.':'Billing for time? Turn on Hours and minutes in More tools.'):'';
+        row.minutes?E.timeLabel(row.minutes)+' · '+E.unitMoney(row.price,doc.currency)+' '+tr('per hour'):
+        timeLike?tr(enabled('hours')?'Billing for time? Use Hours and minutes to enter part of an hour.':'Billing for time? Turn on Hours and minutes in More tools.'):
+        untaxed?tr('No tax on this line.'):'';
       el.textContent=badQty?tr('Check quantity'):invalid?tr('Check price'):amount(t.lines[i]);
       const flip=$('[data-act="credit:'+i+'"]');
-      if(flip)flip.textContent=tr(E.units(row.price,2,true)<0n?'Make it a charge':'Make it a credit');
+      if(flip)flip.textContent=tr(E.priceUnits(row.price)<0n?'Make it a charge':'Make it a credit');
+      const taxLink=$('[data-act="tax:'+i+'"]');
+      if(taxLink)taxLink.hidden=!taxChoice(row);
     });
     if($('#pa-sums')){
       const line=(label,n)=>`<p><span>${esc(label)}</span><span>${n}</span></p>`;
       const simple=!t.discount&&!t.taxes.some(Boolean)&&!t.shipping&&!t.fee&&!t.paid;
       $('#pa-sums').innerHTML=simple?line(doc.type==='Estimate'?'Total':'Amount due',amount(t.total)):line('Subtotal',amount(t.subtotal))+
         (t.discount?line('Discount','−'+amount(t.discount)):'')+
-        t.taxes.map((n,i)=>n?line((doc.taxes[i].label==='Sales tax'?tr('Sales tax'):doc.taxes[i].label)+' '+doc.taxes[i].rate+'%',amount(n)):'').join('')+
+        t.taxes.map((n,i)=>n?line((doc.taxes[i].label==='Sales tax'?tr('Sales tax'):doc.taxes[i].label)+' '+doc.taxes[i].rate+'%'+(t.taxed?' '+tr('of')+' '+amount(t.taxBase):''),amount(n)):'').join('')+
         (t.shipping?line('Shipping',amount(t.shipping)):'')+(t.fee?line('Late fee',amount(t.fee)):'')+line('Total',amount(t.total))+
-        (t.paid?line(doc.payments.length?'Paid so far':'Deposit paid','−'+amount(t.paid)):'')+
+        (t.credited?line(tr('Credit from')+' '+doc.creditFrom,'−'+amount(t.credited)):'')+
+        (t.paid-t.credited?line(doc.payments.length?'Paid so far':'Deposit paid','−'+amount(t.paid-t.credited)):'')+
         (t.credit?line('Credit',amount(t.credit)):'')+(doc.type==='Estimate'?'':line(doc.payments.length?'Balance due':'Amount due',amount(t.due)));
       $('#pa-remind').innerHTML=E.status(doc)==='Overdue'?button('reminder:'+state.docs.indexOf(doc),'Copy a payment reminder'):'';
       localize($('#pa-sums'));localize($('#pa-remind'));
@@ -13376,6 +13532,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       if(sent) sent.disabled=doc.sent;
     }
     if($('.pa-current'))$('.pa-current').textContent=tr('Balance due')+' '+amount(t.due);
+    const offer=$('#pa-credit');
+    if(offer){offer.innerHTML=creditOffer();localize(offer);}
     $('#pa-today').innerHTML=todayLine();
     const showSample=!state.docs.includes(doc);
     const issue=issues(doc);
@@ -13477,7 +13635,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   }
   function reviewPrices(){
     if(step>=0&&step!==1)stepTo(1);
-    const index=doc.items.findIndex(row=>!E.units(row.price)||E.units(row.discount));
+    const index=doc.items.findIndex(row=>!E.priceUnits(row.price)||E.units(row.discount));
     const path=E.units(doc.discount)?'discount':'items.'+Math.max(index,0)+'.'+
       (index>=0&&E.units(doc.items[index].discount)?'discount':'price');
     const el=$('[data-field="'+path+'"]');
@@ -13648,9 +13806,9 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       const raw=$('#pa-amount').value.trim(), n=E.units(raw);
       const error=ambiguous(raw)?tr('Check the amount. Use 1000 for a thousand or 1.00 for one.'):
         !n?tr('Enter an amount above zero. To remove a mistake, use the link below.'):
-        n>max?tr('Maximum for this entry')+' · '+money(max>0n?max:0n):'';
+        n>max&&deposit?tr('Maximum for this entry')+' · '+money(max>0n?max:0n):'';
       $('#pa-payment-error').textContent=submit||raw?error:'';
-      $('#pa-remainder').textContent=error?'':tr('Balance after correction')+' · '+money(max-n);
+      $('#pa-remainder').textContent=error?'':n>max?overpaid(money(n-max)):tr('Balance after correction')+' · '+money(max-n);
       return error?null:n;
     }
     if(!sale){$('#pa-amount').oninput=()=>readAmount(false);readAmount(false);}
@@ -13684,7 +13842,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const prevFull=find(d.receipt),prevPart=p.receipt?find(p.receipt):null;
     const retired=[...new Set([sale?d:null,prevFull,prevPart].filter(Boolean))];
     const paid=t.paid-E.units(before.amount)+E.units(change?.amount);
-    const settled=!sale&&paid===t.total&&paid>0n;
+    const settled=!sale&&paid>=t.total&&paid>0n;
+    if(!sale&&creditUsers(d).length&&(paid>t.total?paid-t.total:0n)<creditUsed(d))return creditInUse(d);
     const makePart=!sale&&!deposit&&change&&(!settled||d.payments.length>1)&&(prevPart?.partial||(!settled&&prevFull));
     const apply=()=>{
       if(!state.docs.includes(d)||d.void)return;
@@ -13732,7 +13891,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const r={...clone(invoice),type:'Receipt',date:p.date,due:p.date,paidDate:p.date,method:p.method,reference:invoice.number,
       receipt:'',invoice:'',repeat:'',nextRepeat:'',repeatReady:false,sent:false,partial};
     if(partial){
-      Object.assign(r,{items:[{...E.item(),description:'Partial payment',price:p.amount}],payments:[],discount:'',deposit:'',appliedFee:'',shipping:'',taxes:E.initial().defaults.taxes,attachments:[]});
+      Object.assign(r,{items:[{...E.item(),description:'Partial payment',price:p.amount}],payments:[],discount:'',deposit:'',appliedFee:'',shipping:'',taxes:E.initial().defaults.taxes,attachments:[],creditFrom:'',creditAmount:''});
     }
     append(r);
     if(!partial) invoice.receipt=r.number;
@@ -13743,6 +13902,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const r=issueReceipt(invoice,partial?p:latestPayment(invoice)||p,partial);
     state.changed=true;select(r);
   }
+  const overpaid=text=>tr('{amount} more than the balance. Paid keeps it as credit for their next invoice.').replace('{amount}',text);
   function paymentProblem(el,due){
     const value=el.value.trim();
     if(el.id==='pa-paid-date'&&(!value||value>E.today()))return 'Choose today or an earlier payment date.';
@@ -13750,7 +13910,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     if(el.id==='pa-amount'){
       if(ambiguous(value))return 'Check the amount. Use 1000 for a thousand or 1.00 for one.';
       const amount=E.units(value);
-      if(!value||E.decimal(value)===null||(!amount&&due)||amount>due)return 'Enter a payment up to the balance due.';
+      if(!value||E.decimal(value)===null||!amount!==!due)return 'Enter the amount you received.';
     }
     return '';
   }
@@ -13798,17 +13958,17 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         const record=()=>{
           if(value)invoice.payments.push(p);
           invoice.repeatReady=false;
-          if(value===due)receiptFor(invoice,p,false);
+          if(value>=due)receiptFor(invoice,p,false);
           else {save();redraw();tell(tr('Payment recorded.')+' '+tr('Balance due')+' '+amount(E.totals(doc).due),'pa-good');}
         };
-        if(value===due)start(record);else record();
+        if(value>=due)start(record);else record();
       });
     if(!sale){
       const field=$('#pa-amount'), preview=$('#pa-remainder');
       function showBalance(){
         const value=E.units(field.value);
         const problem=paymentProblem(field,due);
-        preview.textContent=problem?'':tr('Balance after this payment')+' · '+amount(due-value);
+        preview.textContent=problem?'':value>due?overpaid(amount(value-due)):tr('Balance after this payment')+' · '+amount(due-value);
         $('#pa-payment-error').textContent=field.value.trim()?tr(problem):'';
       }
       field.oninput=showBalance;
@@ -13834,6 +13994,7 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
     const keepJob=jobCosts(d).length>0||approvalsFor(d).length>0;
     const cancel=d.sent||d.payments.length||d.receipt||keepJob;
     if(d.void||d.invoice||d.paidDate||d.payments.length||d.receipt) return;
+    if(creditUsers(d).length)return creditInUse(d);
     dialog((cancel?'Void ':'Delete ')+d.number+'?',small(keepJob?'Are you sure? The job records will stay here. This cannot be undone.':cancel?'Are you sure? This keeps the number and removes the balance. This cannot be undone.':'Are you sure you want to delete this draft? This cannot be undone.'),cancel?(d.type==='Estimate'?'Void estimate':'Void invoice'):'Delete draft',()=>{
       if(cancel){d.void=true;d.repeat='';}
       else{
@@ -14297,11 +14458,26 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
         case 'top': go('#pa-top');break;
         case 'prev':case 'next':page+=act==='prev'?-1:1;showPage();break;
         case 'time':enterTime(Number(key));break;
+        case 'tax':{
+          const row=doc.items[key];
+          row.taxable=row.taxable===false;
+          update('items.'+key+'.taxable');redraw();break;
+        }
+        case 'useCredit':{
+          const src=find(key),due=E.totals({...doc,creditFrom:''}).due,left=src?creditLeft(src):0n;
+          if(due<=0n){tell('Add the work first, then use the credit.');break;}
+          const use=left<due?left:due;
+          if(use<=0n)break;
+          doc.creditFrom=src.number;doc.creditAmount=fixed(use);
+          update('creditFrom');redraw();tell(tr('Credit used')+' · '+amount(use),'pa-good');break;
+        }
+        case 'uncredit':
+          doc.creditFrom='';doc.creditAmount='';update('creditFrom');redraw();break;
         case 'credit':{
           // Phones' number pads have no minus key. This turns a line into a credit and back.
           const row=doc.items[key],raw=row.price.trim(),field=$('[data-field="items.'+key+'.price"]');
-          row.price=/^[-\u2212\u2013]/.test(raw)?raw.replace(/^[-\u2212\u2013]\s*/,''):raw&&E.units(raw,2,true)?'-'+raw:raw;
-          if(!raw||!E.units(raw,2,true)){field?.focus();tell('Enter the amount first, then tap Make it a credit.');break;}
+          row.price=/^[-\u2212\u2013]/.test(raw)?raw.replace(/^[-\u2212\u2013]\s*/,''):raw&&E.priceUnits(raw)?'-'+raw:raw;
+          if(!raw||!E.priceUnits(raw)){field?.focus();tell('Enter the amount first, then tap Make it a credit.');break;}
           if(field)field.value=row.price;
           update('items.'+key+'.price');redraw();break;
         }
