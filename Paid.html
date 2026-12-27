@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-/+gAc4cAO0lniZEVXNJY55FOb+87YhoZqmMr2qgarXs='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-Hk5FIj+Q3ifHIjgj5TPLk0ie/ALpc8AjmPa5pXAQKKc='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
@@ -12082,6 +12082,24 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   function credit(){
     return `<p class="pa-credit">${esc(tr('Made by'))} <a href="https://unfunded.ai/${language()==='es'?'es/':''}" target="_blank" rel="noopener">unfunded.ai</a></p>`;
   }
+  /* The credit link in the app on an iPhone or iPad Home Screen. There the phone shows an outside link in a sheet over the app.
+     This hands the link to Safari instead, so the app stays as it was. Everywhere else the link opens a new tab by itself.
+     iOS 17.4 and later know the address x-safari-https. If Safari did not come up, the next tap opens the link the old way. */
+  let creditOldWay = false;
+  document.addEventListener('click', e => {
+    const a = e.target.closest ? e.target.closest('.pa-credit a') : null;
+    if (!a || creditOldWay || navigator.standalone !== true || typeof Promise.withResolvers !== 'function') return;
+    e.preventDefault();
+    let left = false;
+    const gone = () => { left = true; };
+    const signs = [[document, 'visibilitychange'], [window, 'pagehide'], [window, 'blur']];
+    signs.forEach(([on, what]) => on.addEventListener(what, gone));
+    setTimeout(() => {
+      signs.forEach(([on, what]) => on.removeEventListener(what, gone));
+      if (!left && !document.hidden) creditOldWay = true;
+    }, 1500);
+    location.href = 'x-safari-' + a.href;
+  }, true);
   function settings(){
     const setup=screen==='setup',once=screen==='once';
     const heading=setup?(books.length>1?'Set up your new business':'Set up Paid'):once?'Just this document':'Settings';
