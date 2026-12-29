@@ -1963,8 +1963,8 @@
       lastQuarter:[iso(y,q-3),iso(y,q)],year:[iso(y,0),iso(y+1,0)],lastYear:[iso(y-1,0),iso(y,0)]})[key]||['','9999-12-32'];
   }
   const within=(date,[from,to])=>!!date&&date>=from&&date<to;
-  // IRS business rate in thousandths of a dollar, by the date of the trip.
-  const irsRate=date=>date>='2026-07-01'?760n:date>='2026-01-01'?725n:date>='2025-01-01'?700n:date>='2024-01-01'?670n:655n;
+  // IRS business rate in thousandths of a dollar, by the date of the trip (the same table as Drove). A new rate goes in as soon as the IRS announces it.
+  const irsRate=date=>date>='2027-01-01'?765n:date>='2026-07-01'?760n:date>='2026-01-01'?725n:date>='2025-01-01'?700n:date>='2024-01-01'?670n:655n;
   const rateFor=date=>state.mileRate?E.units(state.mileRate,3):irsRate(date);
   const tripTenths=t=>E.units(t.miles,1)*(t.round?2n:1n);
   const tripValue=t=>(tripTenths(t)*rateFor(t.date)+50n)/100n;

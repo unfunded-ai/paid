@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-Hk5FIj+Q3ifHIjgj5TPLk0ie/ALpc8AjmPa5pXAQKKc='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-F2VvCkaiXlyipkoRacvc4MAvoFCOaUIQAn0f37vrW5A='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
@@ -13174,8 +13174,8 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
       lastQuarter:[iso(y,q-3),iso(y,q)],year:[iso(y,0),iso(y+1,0)],lastYear:[iso(y-1,0),iso(y,0)]})[key]||['','9999-12-32'];
   }
   const within=(date,[from,to])=>!!date&&date>=from&&date<to;
-  // IRS business rate in thousandths of a dollar, by the date of the trip.
-  const irsRate=date=>date>='2026-07-01'?760n:date>='2026-01-01'?725n:date>='2025-01-01'?700n:date>='2024-01-01'?670n:655n;
+  // IRS business rate in thousandths of a dollar, by the date of the trip (the same table as Drove). A new rate goes in as soon as the IRS announces it.
+  const irsRate=date=>date>='2027-01-01'?765n:date>='2026-07-01'?760n:date>='2026-01-01'?725n:date>='2025-01-01'?700n:date>='2024-01-01'?670n:655n;
   const rateFor=date=>state.mileRate?E.units(state.mileRate,3):irsRate(date);
   const tripTenths=t=>E.units(t.miles,1)*(t.round?2n:1n);
   const tripValue=t=>(tripTenths(t)*rateFor(t.date)+50n)/100n;
