@@ -1,7 +1,7 @@
 /* Paid keeps its own static files only. Documents live separately in IndexedDB. */
 'use strict';
 
-const revision = '5e4d20f37b10c720';
+const revision = '1d16e5e2cfdce8e3';
 const scope = self.registration.scope;
 const prefix = 'boing-paid:' + new URL(scope).pathname + ':';
 const cacheName = prefix + revision;

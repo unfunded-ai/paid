@@ -3190,6 +3190,20 @@
   const foldGroups='.ph-topics,.pa-form,.pa-stats,.pa-ledger';
   const writing=()=>document.activeElement?.matches('input,textarea,select')?document.activeElement:null;
   const editingBeforeTap=new WeakMap();
+  // A tap on a miles box marks the number in it, so typing replaces it: a filled-in 10 and then 12 is 12, not 1012. A second tap puts the cursor where it lands.
+  let marked=null;
+  const markNumber=el=>{marked=el.value?el:null;if(marked)el.setSelectionRange(0,el.value.length);};
+  root.addEventListener('focusin',e=>{if(e.target.matches('#pa-trip-miles,[data-trip$=".miles"]'))markNumber(e.target);});
+  root.addEventListener('focusout',e=>{if(e.target===marked)marked=null;});
+  root.addEventListener('pointerdown',e=>{if(e.target===marked)marked=null;},true);
+  root.addEventListener('click',e=>{if(marked&&e.target===marked)markNumber(marked);},true);   // lifting the finger or the mouse would unmark it
+  root.addEventListener('keydown',e=>{if(e.target===marked&&/^(Arrow|Home|End)/.test(e.key))marked=null;},true);
+  root.addEventListener('beforeinput',e=>{
+    if(e.target!==marked)return;
+    // A phone that dropped the mark by itself: the first digit still replaces the number.
+    if(e.inputType==='insertText'&&/^\d/.test(e.data||'')&&marked.selectionStart===marked.selectionEnd)marked.value='';
+    marked=null;
+  },true);
   // Enter adds the row, so a week of trips can be typed one after another.
   root.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.trip&&e.target.type!=='checkbox'){

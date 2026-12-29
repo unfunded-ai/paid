@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-F2VvCkaiXlyipkoRacvc4MAvoFCOaUIQAn0f37vrW5A='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src 'self'; script-src 'sha256-vnNJIsk5gUidL/smFwyeAxh8unTY/tdn+QjUvqKUfpo=' 'sha256-zXTBqVH3wfBVskJw52EhOAMYbsRuygbr2hv0jZDS4h8=' 'sha256-6NTOYl/nyjBPnCQ/2yA6rBqaMSP+w8ujJCDyOy603is=' 'sha256-bZHzeA/m0hAdxmdd2ArwFFwbWFQ8YLslJFtLEpNzG0o=' 'sha256-+t/LgZoU9TUlUrn/74nJbCQ564+mjBJucFj4XDAHxL0=' 'sha256-CgEbnXET85/URUvngZDl4l25Q1SGhazpFVopQIJz8fc=' 'sha256-IYMbrUBwVc05pUbcDgZCy5yTI43ZXITsUWSWCE/DxiI=' 'sha256-21pI5jTUU7niBCVBQVz/OBU/pIdQT5zTpzhqiTxXwKE=' 'sha256-elMja5FF3sctK+oNTcS5PFjdZhF2ogUllujHPhWnBWw=' 'sha256-/Se4qhuCfe/9LCAbbv9G/CnKdXXFFOkhAdL5xK8SNXM='; style-src 'sha256-ocKAJtCfNCbXBuD5bk0Cpn1YS4WYRrsAd3xqlUQtQu4=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348=' 'sha256-cQ06adU3/uMUMHtBZsElkcA8pCtSaVI8ThTIFgr+348='; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
@@ -14401,6 +14401,20 @@ data: "AAEAAAAKAIAAAwAgT1MvMkh6ap8AAAEoAAAAYGNtYXBp+3KvAAAdPAAAAHRnbHlmAAAAAAAAO
   const foldGroups='.ph-topics,.pa-form,.pa-stats,.pa-ledger';
   const writing=()=>document.activeElement?.matches('input,textarea,select')?document.activeElement:null;
   const editingBeforeTap=new WeakMap();
+  // A tap on a miles box marks the number in it, so typing replaces it: a filled-in 10 and then 12 is 12, not 1012. A second tap puts the cursor where it lands.
+  let marked=null;
+  const markNumber=el=>{marked=el.value?el:null;if(marked)el.setSelectionRange(0,el.value.length);};
+  root.addEventListener('focusin',e=>{if(e.target.matches('#pa-trip-miles,[data-trip$=".miles"]'))markNumber(e.target);});
+  root.addEventListener('focusout',e=>{if(e.target===marked)marked=null;});
+  root.addEventListener('pointerdown',e=>{if(e.target===marked)marked=null;},true);
+  root.addEventListener('click',e=>{if(marked&&e.target===marked)markNumber(marked);},true);   // lifting the finger or the mouse would unmark it
+  root.addEventListener('keydown',e=>{if(e.target===marked&&/^(Arrow|Home|End)/.test(e.key))marked=null;},true);
+  root.addEventListener('beforeinput',e=>{
+    if(e.target!==marked)return;
+    // A phone that dropped the mark by itself: the first digit still replaces the number.
+    if(e.inputType==='insertText'&&/^\d/.test(e.data||'')&&marked.selectionStart===marked.selectionEnd)marked.value='';
+    marked=null;
+  },true);
   // Enter adds the row, so a week of trips can be typed one after another.
   root.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.trip&&e.target.type!=='checkbox'){
