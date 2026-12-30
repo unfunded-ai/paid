@@ -43,7 +43,7 @@ const policy=[
   "default-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
   "connect-src 'none'", "frame-src 'self'", "script-src "+hashes('script'),
   "style-src "+hashes('style'), "style-src-attr 'unsafe-inline'",
-  "img-src 'self' blob: data:", "worker-src 'self'", "manifest-src 'self'"
+  "img-src 'self' blob: data: https://unfunded.ai/opened/paid", "worker-src 'self'", "manifest-src 'self'"
 ].join('; ');
 const html=documentText.replace('<meta charset="utf-8">',match=>match+
   '\n<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+

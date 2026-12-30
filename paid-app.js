@@ -3,6 +3,8 @@
   'use strict';
   const E = window.PaidEngine, root = document.querySelector('[data-pa]');
   if (!E || !root) return;
+  const appBase=new URL('.',document.currentScript?.src||location.href);
+  const separateHost=location.hostname==='paid.unfunded.ai';
   const $ = s => root.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const read = (obj,path) => path.split('.').reduce((v,k)=>v[k],obj);
@@ -52,7 +54,7 @@
     if ($('#pa-storage')) storageNote();
   }
   // The password and the non-exportable key live only in this open window.
-  let protection=null,changingProtection=false;
+  let protection=null,changingProtection=false,restoring=false;
   const cryptoReady=()=>Boolean(globalThis.crypto?.subtle);
   const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
   function encodeBytes(bytes){
@@ -180,9 +182,19 @@
     const tx=db.transaction('records',mode),request=work(tx.objectStore('records'));
     tx.oncomplete=()=>resolve(request.result);tx.onabort=tx.onerror=()=>reject(Error('link'));
   });
-  const keepLink=()=>linkRecord('readwrite',store=>link?store.put(link,'link'):store.delete('link'));
+  async function connectLink(key){
+    // Reconnecting from another window must not replace its delivery history.
+    const existing=await linkRecord('readwrite',store=>{
+      const get=store.get('link');
+      get.onsuccess=()=>{
+        if(get.result?.key!==key)store.put({key,applied:{},done:[]},'link');
+      };
+      return get;
+    });
+    return existing?.key===key?existing:{key,applied:{},done:[]};
+  }
   async function startLink(){
-    if(linkFrame||!db||location.protocol==='file:'||self!==top||!state.configured)return;
+    if(separateHost||linkFrame||!db||location.protocol==='file:'||self!==top||!state.configured)return;
     try{link=await linkRecord('readonly',store=>store.get('link'))||null;}catch{return;}
     if(!link||linkFrame)return;
     // With two windows open, one of them does the work.
@@ -191,7 +203,7 @@
   function openLink(){
     if(linkFrame||!link)return;
     linkFrame=document.createElement('iframe');
-    linkFrame.hidden=true;linkFrame.title='Claude';linkFrame.src='link.html';
+    linkFrame.hidden=true;linkFrame.title='Claude';linkFrame.src=new URL('link.html',appBase).href;
     document.body.append(linkFrame);
   }
   addEventListener('message',event=>{
@@ -213,22 +225,30 @@
     if(linkBusy){linkAgain=true;return;}
     const desk=JSON.stringify(linkDesk());
     if(onlyNews===true&&desk===linkTold&&!link.done.length)return;
-    linkBusy=true;linkSending={desk,done:link.done.slice()};
+    linkBusy=true;linkSending={desk,done:link.done.slice(),connection:link};
     linkFrame.contentWindow.postMessage({key:link.key,body:{done:linkSending.done,...(desk===linkTold?{}:{desk:JSON.parse(desk)})}},location.origin);
   }
   async function linkTake(answer){
-    linkTold=answer.known===false?'':linkSending?.desk||'';
-    link.done=link.done.filter(d=>!linkSending?.done.includes(d));
+    const sent=linkSending;
+    if(!sent)return;
+    linkSending=null;
+    // Wait before touching the book, so this delivery starts its own guarded save.
+    while(db&&(saving||changingProtection||restoring))await new Promise(resolve=>setTimeout(resolve,25));
+    if(!db||!link||link!==sent.connection){linkBusy=false;linkSync();return;}
+    linkTold=answer.known===false?'':sent.desk;
+    const receipt={key:link.key,applied:{...link.applied},done:link.done.filter(d=>!sent.done.includes(d))};
     const items=Array.isArray(answer.items)?answer.items:[],news=[];
     try{
-      const written=[];
-      for(const item of items){const r=linkWrite(item);written.push(r);if(r.fresh)news.push(r);}
-      if(news.length){save();await flush();}
-      for(const r of written){
-        link.done=link.done.filter(d=>d.ref!==r.done.ref);link.done.push(r.done);
-        if(r.applied)link.applied[r.done.ref]=r.applied;
+      for(const item of items){
+        const r=linkWrite(item,receipt.applied[item.ref]);
+        if(r.fresh)news.push(r);
+        receipt.done=receipt.done.filter(d=>d.ref!==r.done.ref);receipt.done.push(r.done);
+        if(r.fresh&&r.applied)receipt.applied[r.done.ref]=r.applied;
       }
-      if(written.length)await keepLink();
+      // Never acknowledge an invoice whose delivery record was not stored with it.
+      if(news.length){await save(true,receipt);await flush();}
+      else if(items.length||sent.done.length)await writeRecords(undefined,receipt);
+      if(link===sent.connection)Object.assign(link,receipt);
     }catch{linkBusy=false;return;}   // not kept here, so Claude is not told it arrived; the next try finds it again
     linkBusy=false;
     if(news.length)announce(news);
@@ -236,8 +256,8 @@
   }
   const linkPrint=d=>JSON.stringify([d.customer,d.items,d.notes,d.poNumber,d.jobSite,d.taxes,d.discount,d.shipping,d.deposit,d.date,d.due],
     (k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
-  function linkWrite(item){
-    const b=books.find(x=>x.configured&&bizName(x)===item.biz),before=link.applied[item.ref],o=item.order||{};
+  function linkWrite(item,before){
+    const b=books.find(x=>x.configured&&bizName(x)===item.biz),o=item.order||{};
     const back=(status,d,note='',fresh=false)=>({fresh,book:b,doc:d,updated:!!before,applied:status==='in'?{rev:item.rev,number:d.number,print:linkPrint(d)}:null,
       done:{ref:item.ref,rev:item.rev,state:status,note,...(d?{number:d.number,total:String(E.totals(d).total),
         doc:{...clone(d),signature:'',attachments:[],business:{...clone(d.business),logo:''},items:d.items.map(i=>({...i,picture:''}))},
@@ -302,12 +322,12 @@
     localize(box);place.before(box);
   }
   function askLink(key){
+    if(separateHost)return tell(language()==='es'?'La conexión con Claude sigue en unfunded.ai/paid/. Usa tu icono anterior para las facturas de Claude.':'Claude is still connected through unfunded.ai/paid/. Use your original Paid icon for invoices from Claude.','pa-bad');
     if(location.protocol==='file:'||!db)return tell('This copy of Paid can’t connect to Claude. Add Paid from unfunded.ai to your Dock or home screen first.','pa-bad');
     if(!state.configured)return tell('Set up Paid first. Then open the connection file again.','pa-bad');
     dialog('Connect Paid to Claude?',small('Invoices you make in Claude then appear here by themselves.')+
       small('For that, Paid sends your business and customer names and those invoices through unfunded.ai. Without a connection, nothing you write leaves this device.'),'Connect',async()=>{
-        link=link?.key===key?link:{key,applied:{},done:[]};
-        try{await keepLink();}catch{link=null;tell('Could not connect. Try again.','pa-bad');return;}
+        try{link=await connectLink(key);}catch{tell('Could not connect. Try again.','pa-bad');return;}
         if(linkFrame){linkTold='';linkSync();}else startLink();
         if(setting())redraw();
         tell('Connected to Claude.','pa-good');
@@ -383,33 +403,43 @@
     setTimeout(()=>window.PaidHelp?.tour?.(root,id),60);
   }
   // Encryption finishes before opening the transaction. The revision check and write stay atomic.
-  async function commitBook(snapshot,lock){
+  async function commitBook(snapshot,lock,receipt){
     const data=lock?await seal(snapshot,lock,'records'):snapshot;
-    await new Promise((resolve,reject)=>{
+    await writeRecords(data,receipt);
+  }
+  function writeRecords(data,receipt){
+    return new Promise((resolve,reject)=>{
       const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
       const get=store.get('book');
+      const paired=receipt&&store.get('link');
       let conflict=false;
-      get.onsuccess=()=>{
+      (paired||get).onsuccess=()=>{
         if((get.result?.rev||0)!==rev){conflict=true;tx.abort();return;}
-        try{store.put({rev:rev+1,data},'book');}catch{tx.abort();}
+        if(receipt&&paired.result?.key!==receipt.key){tx.abort();return;}
+        try{
+          if(data!==undefined)store.put({rev:rev+1,data},'book');
+          if(receipt)store.put(receipt,'link');
+        }catch{
+          try{tx.abort();}catch{ /* The storage failure already aborted it. */ }
+        }
       };
-      tx.oncomplete=()=>{rev++;resolve();};
+      tx.oncomplete=()=>{if(data!==undefined)rev++;resolve();};
       tx.onabort=()=>reject(Error(conflict?'conflict':'save'));
     });
   }
-  async function save(modified=true){
+  async function save(modified=true,receipt){
     if(modified)state.changed=true;
     if(screen==='editor')state.guideStep=step;
     dirty=true;
     if(!db||saving||changingProtection)return;
     dirty=false;saving=true;
     try{
-      await commitBook(lean(clone(packed())),protection);
+      await commitBook(lean(clone(packed())),protection,receipt);
       saving=false;
       if(dirty)save(false);else saved();
       if(link){clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkSync(true),1200);}
     }catch(error){
-      saving=false;
+      saving=false;dirty=true;
       volatile(error.message==='conflict'?'Another window saved changes. Save a backup of this window before reloading.':undefined);
     }
   }
@@ -636,7 +666,7 @@
     });
   }
   addEventListener('beforeunload',event=>{
-    if(db&&(dirty||saving||changingProtection)){
+    if((db&&(dirty||saving||changingProtection||restoring))||(!db&&dirty&&books.some(b=>b.changed))){
       event.preventDefault();event.returnValue=true;
     }
   });
@@ -1179,7 +1209,7 @@
         const box=$('dialog'),submit=$('dialog [data-act="confirm"]');
         if(submit.disabled)return false;
         const adding=canAdd&&root.querySelector('input[name="pa-restore"]:checked')?.value==='add';
-        submit.disabled=true;
+        submit.disabled=true;restoring=true;
         try{
           if(db)await flush();
           if(!box.open||!submit.isConnected)return false;
@@ -1201,7 +1231,7 @@
         }catch{
           if(box.open)box.close();
           tell('Could not open this backup. Check your free space and reopen Paid.','pa-bad');
-        }finally{submit.disabled=false;}
+        }finally{restoring=false;submit.disabled=false;}
       });
     if(books.some(b=>b.docs.length&&b.changed))requestBackup(approve,true);else approve();
   }
@@ -3348,7 +3378,11 @@
         case 'addBusiness':addBusiness();break;
         case 'cancelAdd':cancelAdd();break;
         case 'removeBusiness':removeBusiness();break;
-        case 'unlink':dialog('Disconnect Paid from Claude?',small('Invoices already here stay. New ones from Claude no longer arrive.'),'Disconnect',async()=>{link=null;await keepLink();linkFrame?.remove();linkFrame=null;linkReady=false;redraw();tell('Disconnected.');});break;
+        case 'unlink':dialog('Disconnect Paid from Claude?',small('Invoices already here stay. New ones from Claude no longer arrive.'),'Disconnect',async()=>{
+          await linkRecord('readwrite',store=>store.delete('link'));
+          link=null;linkFrame?.remove();linkFrame=null;linkReady=false;linkBusy=false;linkSending=null;linkTold='';
+          redraw();tell('Disconnected.');
+        });break;
         case 'arrivedOpen':{
           const r=arrived.splice(Number(key),1)[0];if(!r)break;
           const i=books.indexOf(r.book),open=()=>{if(state.docs.includes(r.doc))select(r.doc);else showArrived();};
@@ -3531,6 +3565,7 @@
   const root = document.querySelector('[data-pa]');
   if (!root) return;
   const base = new URL('.', document.currentScript?.src || location.href);
+  const originalSite = location.hostname === 'unfunded.ai';
   const offlineFile = location.protocol === 'file:';
   const standalone = matchMedia('(display-mode: standalone)');
   const alreadyOpen = () => offlineFile || navigator.standalone || standalone.matches;
@@ -3607,6 +3642,10 @@
   root.addEventListener('click', async event => {
     if (!event.target.closest('[data-install]')) return;
     event.preventDefault();
+    if (originalSite) {
+      location.assign('https://paid.unfunded.ai/paid/' + (window.PaidAppLanguage==='es'?'?lang=es':''));
+      return;
+    }
     if (promptEvent) {
       const prompt = promptEvent;
       promptEvent = null;
@@ -3631,8 +3670,8 @@
     if (!existing) document.head.append(tag);
   }
   // unfunded.ai counts openings: Paid asks for one empty address, and nothing you typed is in it. A copy anywhere else counts nothing.
-  if (/(^|\.)unfunded\.ai$/.test(location.hostname) && /\/Paid(\.html)?$/.test(location.pathname) && self === top) new Image().src = '/opened/paid';
-  link('manifest', 'manifest.webmanifest');
+  if (/(^|\.)unfunded\.ai$/.test(location.hostname) && /\/Paid(\.html)?$/.test(location.pathname) && self === top) new Image().src = 'https://unfunded.ai/opened/paid';
+  if(!originalSite || /\/Paid(\.html)?$/.test(location.pathname) || alreadyOpen())link('manifest', 'manifest.webmanifest');
   link('apple-touch-icon', 'icon-180.png');
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register(path('sw.js'), { scope: base.href, updateViaCache: 'none' })

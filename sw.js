@@ -1,7 +1,7 @@
 /* Paid keeps its own static files only. Documents live separately in IndexedDB. */
 'use strict';
 
-const revision = '1d16e5e2cfdce8e3';
+const revision = '9033515be2aba6dc';
 const scope = self.registration.scope;
 const prefix = 'boing-paid:' + new URL(scope).pathname + ':';
 const cacheName = prefix + revision;
@@ -43,6 +43,20 @@ async function offlineCopy(href) {
   return response;
 }
 
+async function networkFirst(request, fallback) {
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    return offlineCopy(fallback);
+  }
+  // A busy server can return a real response even though Paid is unavailable.
+  if ([408, 429, 500, 502, 503, 504].includes(response.status)) {
+    return offlineCopy(fallback).catch(() => response);
+  }
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -52,9 +66,9 @@ self.addEventListener('fetch', event => {
   if (href === launch || href === url('Paid')) {
     event.respondWith(offlineCopy(launch).catch(() => fetch(request)));
   } else if (request.mode === 'navigate' && (href === scope || href === url('index.html'))) {
-    // Keep the public page online. Only the maker opens when offline.
-    event.respondWith(fetch(request).catch(() => offlineCopy(launch)));
+    // Prefer the product page. The stored maker is the fallback for an outage.
+    event.respondWith(networkFirst(request, launch));
   } else if (assets.has(href)) {
-    event.respondWith(fetch(request).catch(() => offlineCopy(href)));
+    event.respondWith(networkFirst(request, href));
   }
 });
